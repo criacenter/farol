@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Farol</title>
 <meta name="claude:search" content="Farol é uma ferramenta de venda de consórcio de veículos. O vendedor informa crédito, parcela máxima, pressa e dinheiro para lance e recebe os grupos indicados lado a lado, gera um card de benefícios com foto e contato para enviar ao cliente como imagem, simula parcelas e contemplação e atualiza a base de grupos colando a lista do sistema. Visual grafite e dourado.">
-<link rel="icon" href="assets/favicon_jairo.png">
+<link rel="icon" href="favicon_jairo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -78,8 +78,8 @@ tr.tot td{border-top:1px solid var(--line);border-bottom:0;font-weight:700}
 </style>
 <div class="band" style="padding-bottom:0">
   <div class="top">
-    <div class="brand"><img src="assets/logo_dark.png" alt="Jairo Vieira"><div class="nm"><b>FAROL</b><span>Consórcio de veículos</span></div></div>
-    <div class="partners" title="Consórcio Itadil · Administradora Disal"><img src="assets/logo_itadil.png" alt="Consórcio Itadil"><img src="assets/logo_disal.png" alt="Disal Consórcio"></div>
+    <div class="brand"><img src="logo_dark.png" alt="Jairo Vieira"><div class="nm"><b>FAROL</b><span>Consórcio de veículos</span></div></div>
+    <div class="partners" title="Consórcio Itadil · Administradora Disal"><img src="logo_itadil.png" alt="Consórcio Itadil"><img src="logo_disal.png" alt="Disal Consórcio"></div>
   </div>
   <nav class="tabs" aria-label="Seções"><a href="#busca">Buscar grupo</a><a href="#calculadora">Calculadora</a><a href="#divulgacao">Divulgação</a><a href="#base">Base de grupos</a></nav>
 </div>
@@ -532,13 +532,13 @@ function card(){
     items=[`Custo total: taxa de administração de ${pc(x.ta)} no plano inteiro, não é ao mês.`,'Sem juros sobre juros: você paga o carro, a taxa e o seguro, nada além disso.','Crédito com poder de compra à vista para negociar carro novo ou seminovo de até 5 anos.',lanceTxt,`Você recebe o crédito no máximo até ${ate}, quando o grupo termina.`];}
   if(x.pg)items.push(`Na contemplação, este grupo pede o pagamento de ${x.pg} parcela${x.pg>1?'s':''}.`);
   const legal=`Simulação com base de ${BASE.data}. Contemplação por sorteio ou lance, sem data garantida antes do fim do grupo. Valores aproximados, sujeitos a reajuste anual pelo IPCA. Consórcio Itadil · Administradora Disal.`;
-  const foto=B.foto||'assets/jairo_foto.jpg',claro=B.tema==='claro';
+  const foto=B.foto||'jairo_foto.jpg',claro=B.tema==='claro';
   $('cBox').innerHTML=`<div class="cli${claro?' claro':''}" id="cliCard">
-   <div class="hd"><img src="assets/${claro?'logo_light':'logo_dark'}.png" alt="Jairo Vieira"><span class="tag">Consórcio de veículo</span></div>
+   <div class="hd"><img src="${claro?'logo_light':'logo_dark'}.png" alt="Jairo Vieira"><span class="tag">Consórcio de veículo</span></div>
    <div class="bd"><p class="k">Grupo ${x.g} · faltam ${x.n} meses</p><h3>${esc(h)}</h3>
    <div class="hl"><div><span>Crédito</span><b>${brl0(x.C)}</b></div><div><span>Parcela${x.base==75?' reduzida':''}</span><b>${brl(x.p)}</b></div></div>
    <ul>${items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
-   <div class="pt"><img src="assets/logo_itadil.png" alt="Consórcio Itadil"><img src="assets/logo_disal.png" alt="Disal Consórcio"></div></div>
+   <div class="pt"><img src="logo_itadil.png" alt="Consórcio Itadil"><img src="logo_disal.png" alt="Disal Consórcio"></div></div>
    <div class="ft"><div class="who"><img src="${esc(foto)}" alt=""><div><b contenteditable="true" spellcheck="false" data-k="vend">${esc(B.vend)}</b><span contenteditable="true" spellcheck="false" data-k="cargo">${esc(B.cargo)}</span></div></div>
    <div class="ct"><div contenteditable="true" spellcheck="false" data-k="tel">${esc(B.tel)}</div><div contenteditable="true" spellcheck="false" data-k="insta">${esc(B.insta)}</div></div></div>
    <p class="lg">${esc(legal)}</p></div>`;
@@ -636,7 +636,7 @@ async function draw(){
   const {C,data}=dados();
   $('dWarn').textContent=A.lista.length?'':'Nenhum grupo com crédito referenciado nesse valor.';
   const story=D.fmt==='story',W=1080,H=story?1920:1350,cv=$('dCv');cv.width=W;cv.height=H;
-  const [bg,logo,it,di]=await Promise.all([load(`assets/divulgacao_${D.cat}.jpg`),load('assets/logo_dark.png'),load('assets/logo_itadil.png'),load('assets/logo_disal.png')]);
+  const [bg,logo,it,di]=await Promise.all([load(`divulgacao_${D.cat}.jpg`),load('logo_dark.png'),load('logo_itadil.png'),load('logo_disal.png')]);
   try{await Promise.all(['700 60px "Space Grotesk"','600 30px Inter','400 26px Inter'].map(f=>document.fonts.load(f)))}catch(e){}
   if(my!==busy)return;
   const x=cv.getContext('2d');x.fillStyle='#161a1e';x.fillRect(0,0,W,H);
