@@ -348,7 +348,7 @@ tr.tot td{border-top:1px solid var(--line);border-bottom:0;font-weight:700}
 </section>
 
 </div>
-<script>
+<script>window.__VER='1.5';
 {
 const D={prazo:84,ta:17,sx:0.08168,seg:1,base:100,tipo:'sorteio',mes:'',esc:100,lmode:'pct',lance:'',lim:25,emb:''};
 const K='calc-parcelas-veic-v3';
@@ -677,7 +677,7 @@ async function draw(){
   const R=A.ref;$('dRef').innerHTML=R?`<p class="cap" style="margin:0 0 4px">Grupo usado nesta arte (não aparece para o cliente)</p><b style="font:700 20px 'Space Grotesk',sans-serif;color:var(--gold)">Grupo ${R.g}</b><p class="cap" style="margin:4px 0 0">Plano ${R.base}% · taxa ${pc(R.ta)} · faltam ${R.n} meses · lance médio ${pc(R.gi.lance)}${R.gi.lanceAnt!=null?' (antes '+pc(R.gi.lanceAnt)+')':''} · assembleia ${R.gi.data.slice(0,5)}${R.gi.ass?' (nº '+R.gi.ass+')':''} · parcela ${brl(R.par)} no crédito de ${brl0(dados().C)}</p>${D.cat==='D'?'':`<label for="dCont" style="margin:12px 0 6px">Contemplados na última assembleia${A.soma?' (deste grupo; o selo soma os grupos da data)':''}</label><div class="inp"><input id="dCont" type="number" min="0" inputmode="numeric" placeholder="Informe para aparecer o selo" value="${R.gi.cont??''}"></div>`}`:'<p class="cap" style="margin:0">Nenhum grupo para esse crédito.</p>';
   const ci=$('dCont');if(ci)ci.oninput=e=>{const v=e.target.value;const B=window.__farol.BASE,g=B.grupos[R.g];if(v==='')delete g.cont;else g.cont=Math.max(0,parseInt(v)||0);B.local=true;try{localStorage.setItem('farol-base',JSON.stringify(B))}catch(_){}clearTimeout(draw.t);draw.t=setTimeout(()=>{draw().then(()=>{const c2=$('dCont');if(c2){c2.focus();const L=c2.value.length;try{c2.setSelectionRange(L,L)}catch(_){}}})},400)};
   const story=D.fmt==='story',W=1080,H=story?1920:1350,cv=$('dCv');cv.width=W;cv.height=H;
-  const [bg,logo,it,di]=await Promise.all([load(`divulgacao_${D.cat}.jpg`),load('logo_dark.png'),load('logo_itadil.png'),load('logo_disal.png')]);
+  const [bg,logo,it,di]=await Promise.all([load(`divulgacao_${D.cat}.jpg?v=${window.__VER||''}`),load('logo_dark.png'),load('logo_itadil.png'),load('logo_disal.png')]);
   try{await Promise.all(['400 160px "Bebas Neue"','700 80px "Space Grotesk"','800 46px Inter','700 30px Inter','600 30px Inter','500 30px Inter'].map(f=>document.fonts.load(f)))}catch(e){}
   if(my!==busy)return;
   const x=cv.getContext('2d');x.fillStyle='#161a1e';x.fillRect(0,0,W,H);
@@ -740,7 +740,7 @@ sync();draw();
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 <script>
-(function(){const VER='1.4',DATA='10/12/2026';const t=document.getElementById('verTag');if(t)t.textContent='v'+VER+' · '+DATA;
+(function(){const VER='1.5',DATA='10/12/2026';const t=document.getElementById('verTag');if(t)t.textContent='v'+VER+' · '+DATA;
 const cmp=(a,b)=>{a=a.split('.').map(Number);b=b.split('.').map(Number);for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d}return 0};
 if(location.protocol.startsWith('http'))fetch('versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.versao&&cmp(j.versao,VER)>0){const n=document.getElementById('verNew');n.style.display='table';n.textContent='Nova versão v'+j.versao+' disponível: toque para atualizar';n.onclick=()=>location.replace(location.pathname+'?v='+j.versao+location.hash)}}).catch(()=>{});})();
 </script>
