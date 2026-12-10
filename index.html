@@ -6,8 +6,17 @@
 <title>Farol</title>
 <meta name="claude:search" content="Farol é uma ferramenta de venda de consórcio de veículos. O vendedor informa crédito, parcela máxima, pressa e dinheiro para lance e recebe os grupos indicados lado a lado, gera um card de benefícios com foto e contato para enviar ao cliente como imagem, simula parcelas e contemplação e atualiza a base de grupos colando a lista do sistema. Visual grafite e dourado.">
 <link rel="icon" href="favicon_jairo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Inter';font-weight:400;font-style:normal;font-display:swap;src:url(f-inter-400.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:500;font-style:normal;font-display:swap;src:url(f-inter-500.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;font-style:normal;font-display:swap;src:url(f-inter-600.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;font-style:normal;font-display:swap;src:url(f-inter-700.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:800;font-style:normal;font-display:swap;src:url(f-inter-800.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:500;font-style:normal;font-display:swap;src:url(f-grotesk-500.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:700;font-style:normal;font-display:swap;src:url(f-grotesk-700.woff2) format('woff2')}
+@font-face{font-family:'Cinzel';font-weight:700;font-style:normal;font-display:swap;src:url(f-cinzel-700.woff2) format('woff2')}
+@font-face{font-family:'Bebas Neue';font-weight:400;font-style:normal;font-display:swap;src:url(f-bebas-400.woff2) format('woff2')}
+</style>
 <style>
 /* VOICE: ferramenta de balcão do consultor, sóbria, números primeiro
    IDEA: o farol da marca — a busca ilumina o grupo certo no meio de dezenas de opções
@@ -236,14 +245,14 @@ tr.tot td{border-top:1px solid var(--line);border-bottom:0;font-weight:700}
         <div class="seg" id="dFmt"><button type="button" data-v="feed">Feed 1080×1350</button><button type="button" data-v="story">Status 1080×1920</button></div></div>
       <div><label for="dCred">Crédito de referência</label><div class="inp"><span>R$</span><input id="dCred" inputmode="numeric"></div>
         <p class="hint">Define os grupos e as parcelas da arte. Os lances baixos estão nos créditos de R$ 50 a 70 mil.</p></div>
-      <div><label for="dTit">Título</label><div class="inp"><input id="dTit"></div></div>
-      <div><label for="dSub">Subtítulo</label><div class="inp"><input id="dSub"></div></div>
+      <div><label for="dTit">Destaque (texto grande)</label><div class="inp"><input id="dTit"></div><p class="hint">Use | para quebrar a linha onde quiser. Ex.: MESMO | SEM LANCE</p></div>
+      <div><label for="dSub">Frase de apoio</label><div class="inp"><input id="dSub"></div></div>
       <div><label for="dCta">Chamada</label><div class="inp"><input id="dCta"></div></div>
       <button type="button" class="link" id="dReset">Voltar ao texto automático</button>
       <p class="warn" id="dWarn" style="margin:0"></p>
       <div class="acts" style="margin-top:0"><button class="btn" id="dCopy" type="button">Copiar imagem</button><button class="btn ghost" id="dDown" type="button">Baixar PNG</button><span id="dOk" class="ok"></span></div>
     </div>
-    <div style="display:flex;justify-content:center;align-items:flex-start"><canvas id="dCv" width="1080" height="1350" style="width:100%;max-width:440px;height:auto;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:#161a1e"></canvas></div>
+    <div style="display:grid;gap:12px;justify-items:center;align-content:start"><canvas id="dCv" width="1080" height="1350" style="width:100%;max-width:440px;height:auto;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:#161a1e"></canvas><div style="width:100%;max-width:440px;display:grid;gap:10px"><div class="pane" id="dRef" style="padding:14px 16px;background:rgba(216,174,94,.06);border-color:var(--line)"></div><button type="button" class="btn ghost" id="dNext" style="justify-self:start">Trocar grupo da arte</button></div></div>
   </div>
 </section>
 <div id="v-calc"><div class="band" style="padding-bottom:0"><h1 class="v">Calculadora de parcelas</h1></div>
@@ -577,7 +586,7 @@ $('lLer').addEventListener('click',()=>{const t=$('lTexto').value;const rows=[];
   const difTa=LIDO&&LIDO.some(r=>Math.abs(r.ta-p.ta)>0.01);
   $('lPrev').innerHTML=LIDO?`<p class="cap">${rows.length} grupo${rows.length>1?'s':''} lido${rows.length>1?'s':''} para <b>${esc(p.nome)}</b>.</p>${difTa?'<p class="warn">A taxa da lista é diferente da taxa deste plano. Confira se escolheu o plano certo.</p>':''}<div class="scroll"><table><thead><tr><th>Grupo</th><th>Assembleia</th><th>Meses</th><th>Paga na contempl.</th><th>Lance médio</th><th>Taxa</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.g}</td><td>${r.ass} · ${r.data.slice(0,5)}</td><td>${r.n}</td><td>${r.pg}</td><td>${pc(r.lance)}</td><td>${pc(r.ta)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="warn">Não encontrei linhas de grupo no texto. Copie a tabela inteira, do título até a última linha.</p>';});
 $('lAplicar').addEventListener('click',()=>{if(!LIDO)return;const p=BASE.planos[+$('lPlano').value];
-  for(const r of LIDO)BASE.grupos[r.g]={venc:r.venc,data:r.data,ind:r.ind,lance:r.lance,ass:r.ass};
+  for(const r of LIDO){const o=BASE.grupos[r.g];const ant=o?(Math.abs(o.lance-r.lance)>=0.0001?o.lance:o.lanceAnt):undefined;BASE.grupos[r.g]={venc:r.venc,data:r.data,ind:r.ind,lance:r.lance,ass:r.ass,...(ant!=null?{lanceAnt:ant}:{})}}
   p.grupos=LIDO.map(r=>[r.g,r.n,r.pg]);p.ta=LIDO[0].ta;
   const used=new Set(BASE.planos.flatMap(q=>q.grupos.map(g=>g[0])));for(const g of Object.keys(BASE.grupos))if(!used.has(g))delete BASE.grupos[g];
   BASE.data=hoje();BASE.local=true;LS('farol-base',BASE);LIDO=null;$('lAplicar').disabled=true;$('lTexto').value='';$('lPrev').innerHTML='';
@@ -615,66 +624,107 @@ function dados(){
   const U=Object.values(by);
   return {C,U,data:BASE.data};
 }
+function semana(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/864e5-3+(w1.getDay()+6)%7)/7)}
 function auto(){
-  const {C,U}=dados();if(!U.length)return{tit:'Sem grupos nesse crédito',sub:'',cta:'',lista:[]};
-  const cta='Chame no WhatsApp e simule a sua';
-  if(D.cat==='A'){const l=U.slice().sort((a,b)=>a.gi.lance-b.gi.lance).slice(0,3);
-    return{tit:`Lance médio a partir de ${pc(l[0].gi.lance)}`,sub:`Grupos com os menores lances do mês · crédito de ${brl0(C)}`,cta,lista:l.map(r=>[`Grupo ${r.g}`,`lance médio ${pc(r.gi.lance)}`,`${r.n} meses · parcelas a partir de ${brl(r.par)}`])};}
-  if(D.cat==='B'){const l=U.slice().sort((a,b)=>a.n-b.n||a.gi.lance-b.gi.lance).slice(0,3);
-    return{tit:`Seu crédito em até ${l[0].n} meses, mesmo sem lance`,sub:`Grupos na reta final · crédito de ${brl0(C)}`,cta,lista:l.map(r=>[`Grupo ${r.g}`,`faltam ${r.n} meses`,`lance médio ${pc(r.gi.lance)} · parcelas a partir de ${brl(r.par)}`])};}
+  const {C,U}=dados();if(!U.length)return{tit:'—',sub:'Sem grupos nesse crédito',cta:'',chips:[],selo:null,ref:null,lg:''};
+  const cta='Chame no WhatsApp',NB=' ';
+  const seloC=n=>n==null?null:[n==1?'CONTEMPLADO':'CONTEMPLADOS',String(n),'NA ÚLTIMA|ASSEMBLEIA'];
+  const faixa=r=>{const ps=window.__farol.BASE.planos.filter(p=>p.max&&p.grupos.some(g=>g[0]===r.g));const mn=Math.min(...ps.map(p=>p.min)),mx=Math.max(...ps.map(p=>p.max));const k=v=>(v/1000).toLocaleString('pt-BR');return `Créditos de R$ ${k(mn)} a ${k(mx)} mil`};
+  const pick=l=>{const top=l.slice(0,Math.min(3,l.length));const i=((semana()+(D.off||0))%top.length+top.length)%top.length;return {r:top[i],pos:i+1,tot:top.length}};
+  const var_=r=>r.gi.lanceAnt!=null&&Math.abs(r.gi.lanceAnt-r.gi.lance)>=0.1?(r.gi.lance<r.gi.lanceAnt?`O lance médio caiu de ${pc(r.gi.lanceAnt)} para ${pc(r.gi.lance)}.`:''):'';
+  if(D.cat==='A'){const {r,pos}=pick(U.slice().sort((a,b)=>a.gi.lance-b.gi.lance));
+    return{ref:r,tit:'LANCE'+NB+'BAIXO',sub:var_(r)||`Lance médio de ${pc(r.gi.lance)} nas últimas assembleias.`,cta,selo:seloC(r.gi.cont),chips:['Sem juros','Sem entrada',faixa(r)],
+      lg:`Lance médio das 3 últimas assembleias do grupo, base de ${dados().data}. Contemplação por sorteio ou lance, sem data garantida. Valores sujeitos a reajuste.`};}
+  if(D.cat==='B'){const {r}=pick(U.slice().sort((a,b)=>a.n-b.n||a.gi.lance-b.gi.lance));
+    return{ref:r,top:true,sub:`ATÉ ${r.n} MESES PARA CONTEMPLAR`,tit:'MESMO SEM'+NB+'LANCE',cta,selo:seloC(r.gi.cont),chips:['Sem juros',`Lance médio de ${pc(r.gi.lance)}`,faixa(r)],
+      lg:`Prazo restante do grupo em ${dados().data}. Contemplação por sorteio ou lance até o encerramento do grupo. Valores sujeitos a reajuste.`};}
   if(D.cat==='C'){const iso=d=>d.split('/').reverse().join('-');const prox=U.map(r=>r.gi.data).sort((a,b)=>iso(a)<iso(b)?-1:1)[0];
-    const l=U.filter(r=>r.gi.data===prox).sort((a,b)=>a.gi.lance-b.gi.lance).slice(0,3);
-    return{tit:`Próxima assembleia: ${prox.slice(0,5)}`,sub:`Garanta sua cota e comece a concorrer por sorteio e lance`,cta,lista:l.map(r=>[`Grupo ${r.g}`,`lance médio ${pc(r.gi.lance)}`,`${r.n} meses · parcelas a partir de ${brl(r.par)}`])};}
-  let l=U.slice().sort((a,b)=>(a.gi.ass||99)-(b.gi.ass||99)||b.n-a.n);const r=l[0];l=l.filter(x=>(x.gi.ass||99)<=12).slice(0,2);if(!l.length)l=[r];
-  return{tit:`Entre no começo do grupo ${r.g}`,sub:`${r.gi.ass?r.gi.ass+'ª assembleia · ':''}${r.n} meses de sorteios e lances pela frente`,cta,lista:l.map(x=>[`Grupo ${x.g}`,`${x.n} meses`,`crédito de ${brl0(C)} · parcelas a partir de ${brl(x.par)}`])};
+    const l=U.filter(r=>r.gi.data===prox).sort((a,b)=>a.gi.lance-b.gi.lance),r=l[0];
+    const [dd,mm,yy]=prox.split('/').map(Number),t=new Date();t.setHours(0,0,0,0);const dias=Math.round((new Date(yy,mm-1,dd)-t)/864e5);
+    const tit=dias>1?`FALTAM${NB}${dias}${NB}DIAS`:dias===1?'É'+NB+'AMANHÃ':dias===0?'É'+NB+'HOJE':`ASSEMBLEIA${NB}${prox.slice(0,5)}`;
+    return{ref:r,top:true,sub:`PRÓXIMA ASSEMBLEIA EM ${prox.slice(0,5)}`,tit,apoio:`${l.length>1?l.length+' grupos sorteiam':'Tem sorteio'} no dia ${prox.slice(0,5)}. Feche agora e já concorra no sorteio e no lance: é uma chance a mais de sair com o seu carro.`,cta,velha:dias<0,
+      selo:(()=>{const c=l.filter(x=>x.gi.cont!=null);return c.length?seloC(c.reduce((a,x)=>a+x.gi.cont,0)):null})(),soma:l.length>1,chips:['Sem juros','Sem entrada','Sorteio e lance todo mês'],
+      lg:`Data da próxima assembleia e lance médio das 3 últimas, base de ${dados().data}. Participação sujeita a contrato assinado e 1ª parcela paga no prazo.`};}
+  const ord=U.slice().sort((a,b)=>(a.gi.ass||99)-(b.gi.ass||99)||b.n-a.n),novos=ord.filter(x=>(x.gi.ass||99)<=12),{r}=pick(novos.length?novos:ord.slice(0,1));
+  return{ref:r,tit:'MAIS'+NB+'PRAZO, MENOR'+NB+'PARCELA',sub:`Grupo na ${r.gi.ass||'—'}ª assembleia: ${r.n} meses de sorteios e lances pela frente.`,cta,selo:['A PARTIR DE',brl0(r.par),'POR MÊS'],chips:[`Crédito de ${brl0(C)}`,`Parcela ${r.base==75?'reduzida 75%':'integral'}`,'Sem juros'],
+    lg:`Parcela do plano ${r.base}% para crédito de ${brl0(C)}, com seguro, base de ${dados().data}. Reajuste anual pelo IPCA. Contemplação sem data garantida.`};
 }
-function wrap(ctx,t,maxW){const w=t.split(' '),L=[];let c='';for(const x of w){const tt=c?c+' '+x:x;if(ctx.measureText(tt).width>maxW&&c){L.push(c);c=x}else c=tt}if(c)L.push(c);return L}
+function wrap(ctx,t,maxW){const L=[];for(const part of String(t).split('|')){const w=part.trim().split(' ');let c='';for(const x of w){const tt=c?c+' '+x:x;if(ctx.measureText(tt).width>maxW&&c){L.push(c);c=x}else c=tt}if(c)L.push(c)}return L}
+const HF='"Bebas Neue", "Arial Narrow", sans-serif';
+function fit(x,t,maxW,start,min1,min2){const ok=(L)=>L.every(l=>x.measureText(l).width<=maxW);let fs=start,L;
+  if(!t.includes('|'))for(fs=start;fs>=min1;fs-=4){x.font=`400 ${fs}px ${HF}`;L=wrap(x,t,9e9);if(ok(L))return{fs,L}}
+  for(fs=start;;fs-=4){x.font=`400 ${fs}px ${HF}`;L=wrap(x,t,maxW);if((L.length<=2&&ok(L))||fs<=min2)return{fs,L}}}
+function seloDraw(x,cx,cy,r,s){
+  x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=36;x.fillStyle='rgba(22,26,30,.92)';x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();x.restore();
+  const g=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r);g.addColorStop(0,'#f6d995');g.addColorStop(.5,'#d8ae5e');g.addColorStop(1,'#a47e3c');
+  x.strokeStyle=g;x.lineWidth=6;x.beginPath();x.arc(cx,cy,r-3,0,Math.PI*2);x.stroke();
+  x.lineWidth=1.5;x.beginPath();x.arc(cx,cy,r-16,0,Math.PI*2);x.stroke();
+  x.textAlign='center';x.fillStyle='#f3f1ec';
+  const ri=r-16-12,chord=(a,b)=>{const d=Math.max(Math.abs(a-cy),Math.abs(b-cy));return d>=ri?0:2*Math.sqrt(ri*ri-d*d)};
+  const fitL=(t,yy)=>{let f=19;x.letterSpacing='2px';x.font=`700 ${f}px Inter, sans-serif`;while(x.measureText(t).width+2>chord(yy-f*0.74,yy)&&f>10){f--;x.font=`700 ${f}px Inter, sans-serif`}return f};
+  const lab=(t,yy,f)=>{f=f||fitL(t,yy);x.letterSpacing='2px';x.font=`700 ${f}px Inter, sans-serif`;x.fillText(t,cx,yy)};
+  lab(s[0],cy-r*0.40);
+  let fs=Math.round(r*0.74);x.letterSpacing='0px';x.font=`400 ${fs}px ${HF}`;while(x.measureText(s[1]).width>chord(cy-fs*0.38,cy+fs*0.34)&&fs>24){fs-=2;x.font=`400 ${fs}px ${HF}`}
+  const ng=x.createLinearGradient(0,cy-fs*0.4,0,cy+fs*0.4);ng.addColorStop(0,'#f6d995');ng.addColorStop(1,'#c8963f');x.fillStyle=ng;x.fillText(s[1],cx,cy+fs*0.34);
+  x.fillStyle='#f3f1ec';const bl=s[2].split('|');if(bl.length>1){const y1=cy+r*0.45,y2=cy+r*0.62,fb=Math.min(fitL(bl[0],y1),fitL(bl[1],y2));lab(bl[0],y1,fb);lab(bl[1],y2,fb)}else lab(s[2],cy+r*0.54);x.letterSpacing='0px';x.textAlign='left';
+}
 let busy=0;
 async function draw(){
   const my=++busy,A=auto(),tit=D.tit||A.tit,sub=D.sub||A.sub,cta=D.cta||A.cta;
-  $('dTit').placeholder=A.tit;$('dSub').placeholder=A.sub;$('dCta').placeholder=A.cta;
-  const {C,data}=dados();
-  $('dWarn').textContent=A.lista.length?'':'Nenhum grupo com crédito referenciado nesse valor.';
+  $('dTit').placeholder=A.tit.replace(/ /g,' ');$('dSub').placeholder=A.sub;$('dCta').placeholder=A.cta;
+  const {data}=dados();
+  $('dWarn').textContent=!A.chips.length?'Nenhum grupo com crédito referenciado nesse valor.':(A.velha?'A data da assembleia na base já passou. Atualize a base de grupos.':'');
+  const R=A.ref;$('dRef').innerHTML=R?`<p class="cap" style="margin:0 0 4px">Grupo usado nesta arte (não aparece para o cliente)</p><b style="font:700 20px 'Space Grotesk',sans-serif;color:var(--gold)">Grupo ${R.g}</b><p class="cap" style="margin:4px 0 0">Plano ${R.base}% · taxa ${pc(R.ta)} · faltam ${R.n} meses · lance médio ${pc(R.gi.lance)}${R.gi.lanceAnt!=null?' (antes '+pc(R.gi.lanceAnt)+')':''} · assembleia ${R.gi.data.slice(0,5)}${R.gi.ass?' (nº '+R.gi.ass+')':''} · parcela ${brl(R.par)} no crédito de ${brl0(dados().C)}</p>${D.cat==='D'?'':`<label for="dCont" style="margin:12px 0 6px">Contemplados na última assembleia${A.soma?' (deste grupo; o selo soma os grupos da data)':''}</label><div class="inp"><input id="dCont" type="number" min="0" inputmode="numeric" placeholder="Informe para aparecer o selo" value="${R.gi.cont??''}"></div>`}`:'<p class="cap" style="margin:0">Nenhum grupo para esse crédito.</p>';
+  const ci=$('dCont');if(ci)ci.oninput=e=>{const v=e.target.value;const B=window.__farol.BASE,g=B.grupos[R.g];if(v==='')delete g.cont;else g.cont=Math.max(0,parseInt(v)||0);B.local=true;try{localStorage.setItem('farol-base',JSON.stringify(B))}catch(_){}clearTimeout(draw.t);draw.t=setTimeout(()=>{draw().then(()=>{const c2=$('dCont');if(c2){c2.focus();const L=c2.value.length;try{c2.setSelectionRange(L,L)}catch(_){}}})},400)};
   const story=D.fmt==='story',W=1080,H=story?1920:1350,cv=$('dCv');cv.width=W;cv.height=H;
   const [bg,logo,it,di]=await Promise.all([load(`divulgacao_${D.cat}.jpg`),load('logo_dark.png'),load('logo_itadil.png'),load('logo_disal.png')]);
-  try{await Promise.all(['700 60px "Space Grotesk"','600 30px Inter','400 26px Inter'].map(f=>document.fonts.load(f)))}catch(e){}
+  try{await Promise.all(['400 160px "Bebas Neue"','700 80px "Space Grotesk"','800 46px Inter','700 30px Inter','600 30px Inter','500 30px Inter'].map(f=>document.fonts.load(f)))}catch(e){}
   if(my!==busy)return;
   const x=cv.getContext('2d');x.fillStyle='#161a1e';x.fillRect(0,0,W,H);
   if(bg)x.drawImage(bg,0,0,1080,1350);
-  const gr=x.createLinearGradient(0,story?900:520,0,story?1400:800);gr.addColorStop(0,'rgba(22,26,30,0)');gr.addColorStop(1,'rgba(22,26,30,1)');x.fillStyle=gr;x.fillRect(0,story?900:520,W,story?500:280);if(!story){x.fillStyle='#161a1e';x.fillRect(0,800,W,550)}
-  if(story){x.fillStyle='#161a1e';x.fillRect(0,1400,W,H-1400)}
-  const M=72;let y=story?760:600;
-  // logo no topo (status) ou canto
-  
-  // tag
-  x.font='700 26px Inter';const tg=LBL[D.cat],tw=x.measureText(tg).width+44;
-  x.fillStyle='#d8ae5e';x.beginPath();x.roundRect(M,y,tw,50,25);x.fill();x.fillStyle='#161a1e';x.textBaseline='middle';x.fillText(tg,M+22,y+26);
-  y+=86;x.textBaseline='alphabetic';
-  x.fillStyle='#f3f1ec';x.font=(story?'700 64px':'700 58px')+' "Space Grotesk", Inter, sans-serif';for(const l of wrap(x,tit,W-2*M).slice(0,3)){y+=story?66:60;x.fillText(l,M,y)}
-  y+=50;x.fillStyle='#b9b5ad';x.font='400 30px Inter, sans-serif';for(const l of wrap(x,sub,W-2*M).slice(0,2)){x.fillText(l,M,y);y+=40}
-  y+=14;
-  for(const r of A.lista.slice(0,story?3:2)){x.strokeStyle='rgba(216,174,94,.35)';x.lineWidth=2;x.beginPath();x.moveTo(M,y);x.lineTo(W-M,y);x.stroke();
-    y+=story?50:46;x.font='700 36px "Space Grotesk", Inter, sans-serif';x.fillStyle='#d8ae5e';x.fillText(r[0],M,y);
-    x.font='600 30px Inter, sans-serif';x.fillStyle='#f3f1ec';const rw=x.measureText(r[1]).width;x.fillText(r[1],W-M-rw,y);
-    y+=story?40:36;x.font='400 26px Inter, sans-serif';x.fillStyle='#9aa0a6';x.fillText(r[2],M,y);y+=story?22:20;}
-  // rodapé
-  const fy=story?1560:1150,pf=perfil(),tel=pf.tel||'(75) 99100-1828';
-  x.fillStyle='rgba(216,174,94,.35)';x.fillRect(M,fy-24,W-2*M,2);
-  x.font='600 30px Inter, sans-serif';x.fillStyle='#f3f1ec';x.fillText(cta,M,fy+14);
-  x.font='700 34px "Space Grotesk", Inter, sans-serif';x.fillStyle='#d8ae5e';const tl=tel+(pf.insta?'  ·  '+pf.insta:'');x.fillText(tl,M,fy+60);
-  if(logo){const lh=84,lw=logo.width*lh/logo.height;x.drawImage(logo,W-M-lw,fy-10,lw,lh)}
-  // selo parceiros
-  const py=story?fy+96:fy+80,ph=44,iw=it?it.width*30/it.height:0,dw=di?di.width*30/di.height:0,pw=iw+dw+52;
-  x.fillStyle='#fff';x.beginPath();x.roundRect(M,py,pw,ph,10);x.fill();if(it)x.drawImage(it,M+16,py+7,iw,30);if(di)x.drawImage(di,M+36+iw,py+7,dw,30);
-  x.font='400 18px Inter, sans-serif';x.fillStyle='#7f858c';
-  const lg=`Lance médio das 3 últimas assembleias, base de ${data}. Contemplação por sorteio ou lance, sem data garantida. Valores aproximados, sujeitos a reajuste.`;
-  let ly=py+ph+(story?40:28);for(const l of wrap(x,lg,W-2*M).slice(0,2)){x.fillText(l,M,ly);ly+=24}
+  const g0=story?860:440,g1=story?1360:740;
+  const gr=x.createLinearGradient(0,g0,0,g1);gr.addColorStop(0,'rgba(22,26,30,0)');gr.addColorStop(1,'rgba(22,26,30,1)');x.fillStyle=gr;x.fillRect(0,g0,W,g1-g0);
+  x.fillStyle='#161a1e';x.fillRect(0,g1,W,H-g1);
+  const rg=x.createRadialGradient(W*0.15,g1+140,10,W*0.15,g1+140,720);rg.addColorStop(0,'rgba(216,174,94,.10)');rg.addColorStop(1,'rgba(216,174,94,0)');x.fillStyle=rg;x.fillRect(0,g1-200,W,H-g1+200);
+  const M=72,MW=W-2*M,fy=story?1520:1110;
+  const hw=MW;let HS=story?230:200;
+  // bloco de texto: medido primeiro (dry) e depois desenhado centralizado no espaço livre
+  const block=(y0,dry)=>{let y=y0,lastW=0;
+    const subL=big=>{const s2=big?(story?54:48):(story?40:36);x.font=`${big?800:500} ${s2}px Inter, sans-serif`;const L=wrap(x,sub,big?hw:MW).slice(0,2);lastW=0;
+      for(const l of L){y+=Math.round(s2*1.22);lastW=Math.max(lastW,x.measureText(l).width);if(!dry){x.fillStyle=big?'#f3f1ec':'#d6d3cc';x.fillText(l,M,y)}}};
+    const hero=()=>{const f=fit(x,tit,hw,HS,Math.min(130,HS),70);y+=8;lastW=0;
+      for(const l of f.L){y+=Math.round(f.fs*0.9);x.font=`400 ${f.fs}px ${HF}`;lastW=Math.max(lastW,x.measureText(l).width);
+        if(!dry){const hg=x.createLinearGradient(0,y-f.fs*0.8,0,y);hg.addColorStop(0,'#f6d995');hg.addColorStop(1,'#c8963f');x.fillStyle=hg;x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=18;x.fillText(l,M-2,y);x.shadowBlur=0}}};
+    if(A.top){subL(true);hero();if(A.apoio){const s3=story?40:36;x.font=`500 ${s3}px Inter, sans-serif`;y+=6;lastW=0;for(const l of wrap(x,A.apoio,MW).slice(0,3)){y+=Math.round(s3*1.3);lastW=Math.max(lastW,x.measureText(l).width);if(!dry){x.fillStyle='#d6d3cc';x.fillText(l,M,y)}}}}else{hero();y+=4;subL(false)}
+    y+=story?36:28;if(!dry){x.fillStyle='#d8ae5e';x.fillRect(M,y,Math.max(lastW,90),3)}
+    y+=story?40:32;let cx=M;x.font='600 26px Inter, sans-serif';
+    for(const c of A.chips){const w=x.measureText(c).width+56;if(cx+w>W-M){cx=M;y+=62}
+      if(!dry){x.strokeStyle='rgba(216,174,94,.6)';x.lineWidth=2;x.beginPath();x.roundRect(cx,y,w,50,25);x.stroke();
+        x.fillStyle='#d8ae5e';x.beginPath();x.arc(cx+24,y+25,5,0,Math.PI*2);x.fill();
+        x.fillStyle='#f3f1ec';x.textBaseline='middle';x.fillText(c,cx+38,y+26);x.textBaseline='alphabetic'}cx+=w+14}
+    return y+50-y0};
+  const top0=story?(A.selo?900:820):(A.selo?640:560),avail=fy-50-top0;let h=block(top0,true);while(h>avail&&HS>90){HS-=10;h=block(top0,true)}const y0=top0+Math.max(0,Math.round((avail-h)/2));
+  if(A.selo){const r=story?130:112;seloDraw(x,W-M-r+6,y0-r+4,r,A.selo)}
+  block(y0,false);
+  // rodapé: botão à esquerda; logo e parceiros à direita
+  const pf=perfil(),tel=pf.tel||'(75) 99100-1828';
+  const lh=80,lw=logo?logo.width*lh/logo.height:0;if(logo)x.drawImage(logo,W-M-lw,fy-8,lw,lh);
+  const ph=40,iw=it?it.width*27/it.height:0,dw=di?di.width*27/di.height:0,pw=iw+dw+46,px=W-M-pw,py=fy+82;
+  x.fillStyle='#fff';x.beginPath();x.roundRect(px,py,pw,ph,9);x.fill();if(it)x.drawImage(it,px+14,py+6.5,iw,27);if(di)x.drawImage(di,px+32+iw,py+6.5,dw,27);
+  const bt=`${cta}  ${tel}`;let bf=32;x.font=`700 ${bf}px Inter, sans-serif`;const maxB=W-2*M-Math.max(lw,pw)-30;while(x.measureText(bt).width+64>maxB&&bf>22){bf-=1;x.font=`700 ${bf}px Inter, sans-serif`}
+  const bw=x.measureText(bt).width+64,by=fy+20;
+  const bgd=x.createLinearGradient(M,by,M+bw,by+76);bgd.addColorStop(0,'#a47e3c');bgd.addColorStop(.55,'#d8ae5e');bgd.addColorStop(1,'#c49a4e');
+  x.fillStyle=bgd;x.beginPath();x.roundRect(M,by,bw,76,38);x.fill();x.fillStyle='#161a1e';x.textBaseline='middle';x.fillText(bt,M+32,by+40);x.textBaseline='alphabetic';
+  x.font='400 17px Inter, sans-serif';x.fillStyle='#7f858c';
+  const lg=A.lg||'';
+  let ly=py+ph+(story?44:36);for(const l of wrap(x,lg,MW).slice(0,2)){x.fillText(l,M,ly);ly+=22}
 }
 function sync(){for(const[id,k]of[['dCat','cat'],['dFmt','fmt']])for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===D[k]);
   $('dCred').value=D.cred?(+D.cred/100).toLocaleString('pt-BR',{minimumFractionDigits:2}):'';$('dTit').value=D.tit;$('dSub').value=D.sub;$('dCta').value=D.cta;}
 for(const[id,k]of[['dCat','cat'],['dFmt','fmt']])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(k==='cat'&&D.cat!==b.dataset.v){D.tit=D.sub=''}D[k]=b.dataset.v;sync();save();draw()});
 $('dCred').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,12);D.cred=d;e.target.value=d?(+d/100).toLocaleString('pt-BR',{minimumFractionDigits:2}):'';save();draw()});
 for(const[id,k]of[['dTit','tit'],['dSub','sub'],['dCta','cta']])$(id).addEventListener('input',e=>{D[k]=e.target.value;save();draw()});
+$('dNext').addEventListener('click',()=>{D.off=(D.off||0)+1;save();draw()});
 $('dReset').addEventListener('click',()=>{D.tit=D.sub=D.cta='';sync();save();draw()});
 const flash=t=>{$('dOk').textContent=t;setTimeout(()=>$('dOk').textContent='',3000)};
 const nome=()=>`farol-${{A:'lance-baixo',B:'reta-final',C:'assembleia',D:'grupo-comecando'}[D.cat]}-${D.fmt}.png`;
