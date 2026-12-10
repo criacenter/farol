@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farol</title>
+<meta name="claude:search" content="Farol é uma ferramenta de venda de consórcio de veículos. O vendedor informa crédito, parcela máxima, pressa e dinheiro para lance e recebe os grupos indicados lado a lado, gera um card de benefícios com foto e contato para enviar ao cliente como imagem, simula parcelas e contemplação e atualiza a base de grupos colando a lista do sistema. Visual grafite e dourado.">
+<link rel="icon" href="assets/favicon_jairo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ferramenta de balcão do consultor, sóbria, números primeiro
+   IDEA: o farol da marca — a busca ilumina o grupo certo no meio de dezenas de opções
+   PICTURE: o grupo escolhido acende em dourado; o card do cliente é a peça final, pronta para virar imagem
+   COLOUR/TYPE: grafite #161a1e da logo, dourado #d8ae5e, marfim #f3f1ec; Space Grotesk nos números + Inter
+   LAYOUT: cabeçalho com a logo, abas, campos à esquerda e resultado à direita; empilha abaixo de 760px */
+:root{color-scheme:dark;--bg:#161a1e;--panel:rgba(255,255,255,.035);--panel2:rgba(255,255,255,.06);--ink:#f3f1ec;--mute:#8f949b;--line:rgba(216,174,94,.38);--soft:rgba(255,255,255,.05);--red:#d8ae5e;--gold:#d8ae5e;--danger:#e2624a;--ok:#4fb377;--r:16px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;background-image:radial-gradient(ellipse 1000px 560px at 10% -12%,rgba(216,174,94,.10),transparent 60%);background-attachment:fixed;min-height:100vh}
+.band{padding:clamp(18px,3.4vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding-bottom:6px}
+.brand{display:flex;align-items:center;gap:16px}
+.brand img{height:64px;width:auto;display:block}
+.brand .nm{border-left:1px solid var(--line);padding-left:16px}
+.brand .nm b{display:block;font:700 26px/1 'Space Grotesk',sans-serif;letter-spacing:.04em;color:var(--gold)}
+.brand .nm span{font-size:13px;color:var(--mute)}
+.partners{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:8px 14px}
+.partners img{height:26px;width:auto;display:block}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+nav.tabs a{padding:10px 18px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+nav.tabs a[aria-current=page]{background:linear-gradient(135deg,#a47e3c,#d8ae5e 55%,#c49a4e);color:#161a1e;border-color:transparent}
+h1.v{font:700 clamp(26px,3.4vw,36px)/1.1 'Space Grotesk',sans-serif;margin:0 0 4px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3.4vw,44px)}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.brand img{height:48px}}
+.pane{background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);padding:clamp(16px,2.4vw,24px)}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;min-height:44px;font:600 15px Inter,sans-serif;background:transparent;color:var(--ink);border:0;cursor:pointer;padding:0 8px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--gold);color:#161a1e}
+.fields{display:grid;gap:18px;align-content:start}
+label,.lab{display:block;font-weight:600;font-size:14px;margin-bottom:6px;color:#d6d3cc}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.inp{display:flex;align-items:center;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(0,0,0,.18)}
+.inp:focus-within{border-color:var(--gold)}
+.inp span{padding:0 12px;color:var(--mute);font-size:15px}
+.inp button{border:0;background:none;color:var(--mute);font:600 15px Inter,sans-serif;min-height:44px;padding:0 10px;cursor:pointer}
+.inp button[aria-pressed=true]{color:var(--gold)}
+input,select,textarea{width:100%;font:600 17px Inter,sans-serif;padding:12px;border:0;background:transparent;color:var(--ink)}
+select option{background:#161a1e}
+input:focus,select:focus,textarea:focus{outline:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input[readonly]{color:var(--mute)}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.warn{font-size:14px;color:var(--danger);font-weight:600;margin:6px 0 0}
+.link{justify-self:start;background:none;border:0;color:var(--mute);text-decoration:underline;font:14px Inter,sans-serif;cursor:pointer;padding:6px 0;min-height:44px}
+.btn{min-height:46px;padding:0 18px;font:600 15px Inter,sans-serif;border:1px solid var(--line);border-radius:12px;background:linear-gradient(135deg,#a47e3c,#d8ae5e 55%,#c49a4e);color:#161a1e;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.out{background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:var(--r);padding:20px}
+.out h2{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--mute)}
+.big{font:700 clamp(42px,7vw,76px)/1 'Space Grotesk',sans-serif;color:var(--gold);margin:4px 0 2px}
+.big small{font-size:.36em;font-weight:500;color:var(--mute);margin-right:6px}
+.cap{font-size:14px;color:var(--mute);margin:0}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+td,th{padding:9px 8px 9px 0;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+tr.tot td{border-top:1px solid var(--line);border-bottom:0;font-weight:700}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+.scroll{overflow-x:auto}
+#ok,.ok{align-self:center;font-size:14px;color:var(--gold)}
+</style>
+<div class="band" style="padding-bottom:0">
+  <div class="top">
+    <div class="brand"><img src="assets/logo_dark.png" alt="Jairo Vieira"><div class="nm"><b>FAROL</b><span>Consórcio de veículos</span></div></div>
+    <div class="partners" title="Consórcio Itadil · Administradora Disal"><img src="assets/logo_itadil.png" alt="Consórcio Itadil"><img src="assets/logo_disal.png" alt="Disal Consórcio"></div>
+  </div>
+  <nav class="tabs" aria-label="Seções"><a href="#busca">Buscar grupo</a><a href="#calculadora">Calculadora</a><a href="#divulgacao">Divulgação</a><a href="#base">Base de grupos</a></nav>
+</div>
+
+<style>
+.res{display:grid;gap:12px}
+.gr{border:1px solid rgba(255,255,255,.1);border-radius:var(--r);background:var(--panel);padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;cursor:pointer;color:inherit;font:inherit;text-align:left;width:100%;transition:border-color .15s,box-shadow .15s}
+.gr:hover{border-color:var(--line)}
+.gr[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 32px rgba(216,174,94,.18)}
+.gr .t{font:700 21px/1.15 'Space Grotesk',sans-serif}
+.gr .pv{font:700 24px/1.1 'Space Grotesk',sans-serif;text-align:right;white-space:nowrap;color:var(--gold)}
+.gr .m{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);margin-top:4px}
+.gr .m b{color:var(--ink);font-weight:600}
+.selo{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;margin:0 6px 6px 0;border:1px solid var(--line);color:var(--ink)}
+.selo.ouro{background:var(--gold);color:#161a1e;border-color:transparent}
+.selo.verde{border-color:rgba(79,179,119,.5);color:#7fd3a1}
+.selo.verm{border-color:rgba(226,98,74,.55);color:#f08a75}
+.empty{border:1px dashed rgba(255,255,255,.2);border-radius:var(--r);padding:18px;color:var(--mute)}
+.cmp td,.cmp th{white-space:nowrap}
+.cmp tr.on td{color:var(--gold)}
+@media(max-width:520px){.gr{grid-template-columns:minmax(0,1fr)}.gr .pv{text-align:left}}
+</style>
+<section id="v-busca" class="band">
+<div class="grid">
+  <div class="pane fields">
+    <div><label for="bCred">Crédito desejado</label><div class="inp"><span>R$</span><input id="bCred" inputmode="numeric" placeholder="60.000,00"></div></div>
+    <div><label for="bParc">Parcela máxima que o cliente aguenta</label><div class="inp"><span>R$</span><input id="bParc" inputmode="numeric" placeholder="Sem limite"></div></div>
+    <div><span class="lab">Pressa para ser contemplado</span>
+      <div class="seg" id="bPressa"><button type="button" data-v="ja">Imediata</button><button type="button" data-v="ano">Até 12 meses</button><button type="button" data-v="sem">Sem pressa</button></div></div>
+    <div><label for="bDin">Dinheiro disponível para lance</label><div class="inp"><span>R$</span><input id="bDin" inputmode="numeric" placeholder="0,00"></div></div>
+    <div><span class="lab">Plano</span>
+      <div class="seg" id="bPlano"><button type="button" data-v="todos">100% e 75%</button><button type="button" data-v="100">Só 100%</button><button type="button" data-v="75">Só 75%</button></div></div>
+    <div><span class="lab">Venda a termo</span>
+      <div class="seg" id="bTermo"><button type="button" data-v="0">Não</button><button type="button" data-v="1">Sim</button></div>
+      <p class="hint">Só na venda a termo o cliente paga, na contemplação, as parcelas que o grupo já tinha pago.</p></div>
+    <p class="note" id="bBase" style="margin:0"></p>
+  </div>
+  <div>
+    <h2 style="margin:0 0 6px;font-size:14px;font-weight:600;color:var(--mute)" id="bHead">Grupos indicados</h2>
+    <p class="warn" id="bWarn" style="margin:0 0 10px"></p>
+    <div class="res" id="bRes" aria-live="polite"></div>
+  </div>
+</div>
+<div class="pane" id="cmpBox" style="margin-top:24px">
+  <h2 style="margin:0;font:700 20px 'Space Grotesk',sans-serif">Comparando as opções</h2>
+  <p class="cap">Clique numa linha para escolher o grupo do card.</p>
+  <div class="scroll"><table class="cmp"><thead><tr><th>#</th><th>Grupo</th><th>Plano</th><th>Parcela</th><th>Meses</th><th>Taxa</th><th>Lance médio</th><th>Do bolso p/ média</th><th>Embutido máx.</th><th>Assembleia</th></tr></thead><tbody id="cmpBody"></tbody></table></div>
+  <p class="note">Lance médio das 3 últimas assembleias. Confira os últimos lances no sistema antes de fechar a estratégia. Embutido: até 10% do crédito nos grupos até 3300; até 25% da categoria do 3301 em diante.</p>
+</div>
+</section>
+
+<style>
+.cli{--cb:#161a1e;--ci:#f3f1ec;--cm:#9aa0a6;--cl:rgba(216,174,94,.35);background:var(--cb);color:var(--ci);max-width:460px;border-radius:20px;overflow:hidden;border:1px solid var(--cl);font-family:Inter,sans-serif;background-image:radial-gradient(ellipse 600px 300px at 0% -10%,rgba(216,174,94,.14),transparent 60%)}
+.cli.claro{--cb:#ffffff;--ci:#161a1e;--cm:#5d636a;--cl:rgba(164,126,60,.45);background-image:none}
+.cli .hd{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 0}
+.cli .hd img{height:52px;width:auto}
+.cli .tag{font-size:12px;font-weight:600;border:1px solid var(--cl);border-radius:999px;padding:4px 10px;color:var(--cm)}
+.cli .bd{padding:16px 22px 18px}
+.cli .k{font-size:13px;color:var(--cm);margin:0}
+.cli h3{font:700 28px/1.08 'Space Grotesk',sans-serif;margin:6px 0 14px;text-wrap:balance}
+.cli .hl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--cl);border-bottom:1px solid var(--cl);margin-bottom:14px}
+.cli .hl div{padding:10px 0}
+.cli .hl div+div{padding-left:14px;border-left:1px solid var(--cl)}
+.cli .hl span{display:block;font-size:12px;color:var(--cm)}
+.cli .hl b{font:700 24px/1.1 'Space Grotesk',sans-serif;white-space:nowrap;color:#d8ae5e}
+.cli.claro .hl b{color:#8a6428}
+.cli ul{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:9px}
+.cli li{padding-left:20px;position:relative;font-size:14.5px;line-height:1.42}
+.cli li::before{content:"";position:absolute;left:0;top:6px;width:9px;height:9px;border-radius:2px;background:#d8ae5e;transform:rotate(45deg)}
+.cli .pt{display:flex;align-items:center;gap:12px;background:#fff;border-radius:10px;padding:7px 12px;width:max-content;margin-bottom:14px}
+.cli .pt img{height:22px;width:auto}
+.cli .ft{border-top:1px solid var(--cl);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cli .who{display:flex;align-items:center;gap:12px}
+.cli .who img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #d8ae5e}
+.cli .who b{display:block;font-size:16px}
+.cli .who span,.cli .ct{font-size:13px;color:var(--cm)}
+.cli .ct{text-align:right;line-height:1.5}
+.cli .lg{font-size:10.5px;color:var(--cm);padding:0 22px 16px;margin:0;line-height:1.4}
+.cli [contenteditable]{outline:none;border-radius:4px}
+.cli [contenteditable]:hover{box-shadow:0 0 0 1px var(--cl)}
+</style>
+<section class="band" id="cardSec">
+  <h1 class="v">Card para o cliente</h1>
+  <p class="cap" style="margin-bottom:18px">Escolha um grupo acima. O card destaca o que o cliente mais quer. Nome, cargo e contatos também podem ser editados direto no card.</p>
+  <div class="grid">
+    <div class="pane fields">
+      <div><label for="cNome">Nome do cliente</label><div class="inp"><input id="cNome" placeholder="Ex: Marcos"></div></div>
+      <div><span class="lab">O que o cliente mais deseja</span>
+        <div class="seg" id="cFoco"><button type="button" data-v="rapido">Carro logo</button><button type="button" data-v="parcela">Parcela leve</button><button type="button" data-v="economia">Pagar menos</button></div>
+        <p class="hint">Vem marcado pela pressa escolhida na busca.</p></div>
+      <div><span class="lab">Tema do card</span><div class="seg" id="cTema"><button type="button" data-v="escuro">Escuro</button><button type="button" data-v="claro">Claro</button></div></div>
+      <div class="row">
+        <div><label for="cVend">Seu nome</label><div class="inp"><input id="cVend"></div></div>
+        <div><label for="cCargo">Cargo</label><div class="inp"><input id="cCargo"></div></div>
+      </div>
+      <div class="row">
+        <div><label for="cTel">WhatsApp</label><div class="inp"><input id="cTel" inputmode="tel"></div></div>
+        <div><label for="cInsta">Instagram</label><div class="inp"><input id="cInsta"></div></div>
+      </div>
+      <div><label for="cFoto">Sua foto</label><div class="inp"><input id="cFoto" type="file" accept="image/*" style="font-size:14px"></div><p class="hint">Fica salva neste navegador.</p></div>
+      <div class="acts"><button class="btn" id="cImg" type="button">Copiar imagem (WhatsApp)</button><button class="btn ghost" id="cCopy" type="button">Copiar texto</button><button class="btn ghost" id="cCalc" type="button">Abrir na calculadora</button><span id="cOk" class="ok"></span></div>
+    </div>
+    <div id="cBox"><div class="empty">Nenhum grupo escolhido ainda.</div></div>
+  </div>
+</section>
+
+<section class="band" id="v-base">
+  <h1 class="v">Base de grupos</h1>
+  <p class="cap" id="baseInfo" style="margin-bottom:18px"></p>
+  <div class="grid">
+    <div class="pane fields">
+      <div><label for="lPlano">1. Plano que você buscou no Click Venda</label><div class="inp"><select id="lPlano"></select></div></div>
+      <div><label for="lTexto">2. Cole aqui a tabela de grupos</label><div class="inp"><textarea id="lTexto" rows="7" style="font:14px/1.4 Inter,sans-serif;resize:vertical" placeholder="GRUPO  VENCIMENTO  PRÓX. ASSEMBLÉIA ..."></textarea></div></div>
+      <div class="acts" style="margin-top:0"><button class="btn" id="lLer" type="button">Ler lista</button><button class="btn ghost" id="lAplicar" type="button" disabled>Aplicar na base</button><span id="lOk" class="ok"></span></div>
+      <div id="lPrev"></div>
+    </div>
+    <div class="pane">
+      <h2 style="margin:0 0 8px;font:700 18px 'Space Grotesk',sans-serif">Como pegar a lista</h2>
+      <ol style="margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px">
+        <li>No Click Venda: <b>Nova Venda › Automóvel › Grupos Andamento</b>.</li>
+        <li>Marque <b>Por Parcela</b> e leve o seletor ao máximo (R$ 5.000).</li>
+        <li>Escolha o <b>Plano</b>, marque <b>Crédito Referenciado</b>, escolha qualquer crédito e clique em <b>Buscar</b>.</li>
+        <li>Selecione a tabela com o mouse, do título "GRUPO" até a última linha, e copie (Ctrl+C).</li>
+        <li>Aqui: escolha o mesmo plano, cole, clique em <b>Ler lista</b> e depois em <b>Aplicar</b>.</li>
+      </ol>
+      <p class="note">O lance médio, a assembleia e o vencimento de cada grupo valem para todos os planos em que ele aparece. Os grupos que não vierem na lista saem daquele plano.</p>
+      <div class="acts"><button class="btn ghost" id="bExport" type="button">Copiar base (grupos.json)</button><button class="btn ghost" id="bReset" type="button">Voltar à base original</button><span id="bOk" class="ok"></span></div>
+      <p class="note">As atualizações ficam salvas neste navegador. Para valer em todos os aparelhos, copie a base e substitua o arquivo grupos.json no GitHub.</p>
+    </div>
+  </div>
+  <div class="pane" style="margin-top:24px"><div class="scroll"><table><thead><tr><th>Plano</th><th>Base</th><th>Taxa</th><th>Créditos</th><th>Grupos</th></tr></thead><tbody id="baseBody"></tbody></table></div></div>
+</section>
+<style>
+#v-calc .sim{border-top:1px solid var(--line);margin-top:8px}
+#v-calc .sim h2{font-family:'Space Grotesk',sans-serif;font-weight:700}
+#v-calc .cards{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+#v-calc .card+.card{border-left:1px solid var(--line)}
+#v-calc .card .v{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--gold)}
+#v-calc .lres{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#v-calc .hero .big{color:var(--gold)}
+#v-calc .warn{color:var(--danger)}
+.btn{background:linear-gradient(135deg,#a47e3c,#d8ae5e 55%,#c49a4e);color:#161a1e;border:1px solid var(--line);border-radius:12px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.pane.fields{align-self:start}
+</style>
+<section class="band" id="v-div">
+  <h1 class="v">Divulgação</h1>
+  <p class="cap" style="margin-bottom:18px">Artes prontas com os números da base. Escolha a categoria e o formato, ajuste o texto se quiser e copie a imagem.</p>
+  <div class="grid">
+    <div class="pane fields">
+      <div><span class="lab">Categoria</span>
+        <div class="seg" id="dCat" style="flex-wrap:wrap"><button type="button" data-v="A">Lance baixo</button><button type="button" data-v="B">Reta final</button><button type="button" data-v="C">Assembleia</button><button type="button" data-v="D">Grupo começando</button></div></div>
+      <div><span class="lab">Formato</span>
+        <div class="seg" id="dFmt"><button type="button" data-v="feed">Feed 1080×1350</button><button type="button" data-v="story">Status 1080×1920</button></div></div>
+      <div><label for="dCred">Crédito de referência</label><div class="inp"><span>R$</span><input id="dCred" inputmode="numeric"></div>
+        <p class="hint">Define os grupos e as parcelas da arte. Os lances baixos estão nos créditos de R$ 50 a 70 mil.</p></div>
+      <div><label for="dTit">Título</label><div class="inp"><input id="dTit"></div></div>
+      <div><label for="dSub">Subtítulo</label><div class="inp"><input id="dSub"></div></div>
+      <div><label for="dCta">Chamada</label><div class="inp"><input id="dCta"></div></div>
+      <button type="button" class="link" id="dReset">Voltar ao texto automático</button>
+      <p class="warn" id="dWarn" style="margin:0"></p>
+      <div class="acts" style="margin-top:0"><button class="btn" id="dCopy" type="button">Copiar imagem</button><button class="btn ghost" id="dDown" type="button">Baixar PNG</button><span id="dOk" class="ok"></span></div>
+    </div>
+    <div style="display:flex;justify-content:center;align-items:flex-start"><canvas id="dCv" width="1080" height="1350" style="width:100%;max-width:440px;height:auto;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:#161a1e"></canvas></div>
+  </div>
+</section>
+<div id="v-calc"><div class="band" style="padding-bottom:0"><h1 class="v">Calculadora de parcelas</h1></div>
+<main class="band grid" style="padding-top:0">
+<div class="fields">
+  <div><label for="cred">Valor do crédito</label>
+    <div class="inp"><span>R$</span><input id="cred" inputmode="numeric" placeholder="100.000,00"></div></div>
+  <div class="row">
+    <div><label for="prazo">Prazo</label><div class="inp"><input id="prazo" type="number" min="3" max="200" inputmode="numeric"><span>meses</span></div></div>
+    <div><label for="ta">Taxa de administração</label><div class="inp"><input id="ta" inputmode="decimal"><span>%</span></div></div>
+  </div>
+  <div class="row">
+    <div><span class="lab">Seguro prestamista</span><div class="seg" id="seg"><button type="button" data-v="1">Sim</button><button type="button" data-v="0">Não</button></div></div>
+    <div id="segBox"><label for="sx">Taxa do seguro (ao mês)</label><div class="inp"><input id="sx" inputmode="decimal"><span>%</span></div></div>
+  </div>
+  <div><span class="lab">Plano</span>
+    <div class="seg" id="base"><button type="button" data-v="100">Parcela integral (100%)</button><button type="button" data-v="75">Parcela reduzida (75%)</button></div></div>
+  <button type="button" id="reset" class="link">Restaurar padrões</button>
+</div>
+
+<section class="out" aria-live="polite">
+  <h2 id="lbl">Parcela mensal</h2>
+  <div class="big num" id="p"></div><p class="cap" id="pcap"></p>
+  <table><tbody id="tb"></tbody></table>
+  <p class="note">Valores aproximados: a administradora distribui as parcelas no sistema e pode haver diferença de centavos. Taxa e seguro são sempre calculados sobre 100% do crédito. Crédito e parcela são reajustados anualmente pelo IPCA; a simulação não inclui reajustes.</p>
+</section>
+</main>
+
+<style>
+.sim{border-top:10px solid var(--line);padding-top:18px}
+.sim h2{font-size:clamp(26px,3.6vw,36px);line-height:1.05;margin:0 0 4px;font-weight:800;font-stretch:112%}
+.sim>.cap{margin-bottom:22px}
+.lres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
+.lres div{padding:12px 12px 12px 0}
+.lres div+div{padding-left:12px;border-left:1px solid var(--soft)}
+.lres b{display:block;font-size:20px;font-weight:800}
+.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--line);margin-top:20px}
+.card{padding:18px;display:grid;gap:2px;align-content:start}
+.card+.card{border-left:2px solid var(--line)}
+.card h3{margin:0 0 8px;font-size:17px}
+.card .v{font:800 clamp(30px,4.4vw,48px)/1.05 Archivo,sans-serif;font-stretch:112%;margin-bottom:6px}
+.card dl{margin:8px 0 0;display:grid;grid-template-columns:auto auto;gap:4px 12px;font-size:15px}
+.card dd{margin:0;text-align:right;font-weight:600}
+@media(max-width:520px){.cards{grid-template-columns:minmax(0,1fr)}.card+.card{border-left:0;border-top:2px solid var(--line)}.lres{grid-template-columns:minmax(0,1fr)}.lres div+div{padding-left:0;border-left:0;border-top:1px solid var(--soft)}}
+.hero{display:flex;flex-wrap:wrap;gap:8px 40px;align-items:flex-end}
+.hero .big{font-size:clamp(40px,6.6vw,72px)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{min-height:46px;padding:0 18px;font:600 15px Archivo,sans-serif;border:2px solid var(--line);background:var(--ink);color:var(--bg);cursor:pointer}
+#ok{align-self:center;font-size:14px;color:var(--red)}
+</style>
+<section class="band sim">
+  <h2>Simular contemplação</h2>
+  <p class="cap">Escolha como o cliente é contemplado e em que mês.</p>
+  <div class="grid">
+    <div class="fields">
+      <div><span class="lab">Tipo de contemplação</span>
+        <div class="seg" id="tipo"><button type="button" data-v="sorteio">Sorteio</button><button type="button" data-v="livre">Lance livre</button><button type="button" data-v="fixo">Lance fixo</button></div></div>
+      <div><label for="mes">Mês da contemplação</label><div class="inp"><input id="mes" type="number" min="1" inputmode="numeric" placeholder="Ex: 12"><span id="mesMax"></span></div></div>
+      <div id="escBox"><span class="lab">Crédito escolhido na contemplação</span>
+        <div class="seg" id="esc"><button type="button" data-v="100">100% do crédito</button><button type="button" data-v="75">75% do crédito</button></div>
+        <p class="hint">Com 100%, a diferença do fundo comum é distribuída nas parcelas restantes. Com 75%, a parcela segue no valor reduzido.</p></div>
+      <div id="livreBox"><label for="lance">Lance total</label>
+        <div class="inp"><div style="display:flex" id="lmode"><button type="button" data-v="pct">%</button><button type="button" data-v="rs">R$</button></div><input id="lance" inputmode="decimal" placeholder="Ex: 40"></div>
+        <p class="hint" id="lanceHint"></p></div>
+      <p class="hint" id="fixoHint"></p>
+      <div id="embBox">
+        <span class="lab">Limite do embutido</span>
+        <div class="seg" id="lim"><button type="button" data-v="10">10% do crédito</button><button type="button" data-v="25">25% da categoria</button></div>
+        <p class="hint">Cotas até 3300: limite de 10%. Cotas de 3301 em diante: limite de 25%.</p>
+        <label for="emb" style="margin-top:14px">Lance embutido</label>
+        <div class="inp"><input id="emb" inputmode="decimal" placeholder="0"><span id="embUnit">%</span></div>
+        <p class="hint" id="embHint"></p>
+        <label for="bolso" style="margin-top:14px">Lance com recursos próprios</label>
+        <div class="inp"><span>R$</span><input id="bolso" readonly></div>
+      </div>
+      <p class="warn" id="minWarn"></p>
+    </div>
+
+    <div aria-live="polite">
+      <p class="cap" id="simEmpty">Informe o mês da contemplação para ver o resultado.</p>
+      <div id="simOut" class="hide">
+        <div class="hero">
+          <div><p class="cap">Crédito liberado</p><div class="big num" id="credLib"></div></div>
+        </div>
+        <div class="lres" id="lres"></div>
+        <div class="cards" id="cards"></div>
+        <p class="note" id="simNote"></p>
+        <p class="note">O cliente decide por escrito até a assembleia seguinte à contemplação. No Plano reduzido, sem manifestação vale 100% do crédito, exceto nas 12 últimas assembleias (vale 75%). A redução da parcela por lance tem limite de 50% da última parcela paga.</p>
+      </div>
+      <div class="acts"><button class="btn" id="copy" type="button">Copiar resumo para o cliente</button><span id="ok"></span></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script>
+{
+const D={prazo:84,ta:17,sx:0.08168,seg:1,base:100,tipo:'sorteio',mes:'',esc:100,lmode:'pct',lance:'',lim:25,emb:''};
+const K='calc-parcelas-veic-v3';
+let S={cred:10000000,...D};
+try{const s=JSON.parse(localStorage.getItem(K));if(s&&s.prazo)S={...S,...s}}catch(e){}
+const $=id=>document.getElementById(id);
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const pct=(v,d=2)=>v.toLocaleString('pt-BR',{maximumFractionDigits:d})+'%';
+const num=s=>{s=String(s??'').trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0};
+const money=s=>(+String(s).replace(/\D/g,'')||0)/100;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function segBind(id,key,cast){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(key==='lmode'&&S.lmode!==b.dataset.v){S.lance=''}
+  S[key]=cast(b.dataset.v);sync();calc()})}
+function sync(){
+  for(const[id,key]of[['seg','seg'],['base','base'],['tipo','tipo'],['esc','esc'],['lmode','lmode'],['lim','lim']])
+    for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.v)===String(S[key]));
+  $('cred').value=(S.cred/100).toLocaleString('pt-BR',{minimumFractionDigits:2});
+  $('prazo').value=S.prazo;$('ta').value=String(S.ta).replace('.',',');$('sx').value=String(S.sx).replace('.',',');
+  $('mes').value=S.mes;$('emb').value=S.emb;
+  $('lance').value=S.lmode==='rs'&&S.lance!==''?money(S.lance).toLocaleString('pt-BR',{minimumFractionDigits:2}):S.lance;
+  $('lance').placeholder=S.lmode==='rs'?'Ex: 40.000,00':'Ex: 40';
+  $('segBox').classList.toggle('hide',!S.seg);
+  $('escBox').classList.toggle('hide',S.base!=75);
+  $('livreBox').classList.toggle('hide',S.tipo!=='livre');
+  $('fixoHint').classList.toggle('hide',S.tipo!=='fixo');
+  $('embBox').classList.toggle('hide',S.tipo==='sorteio');
+  $('embUnit').textContent=S.lim==10?'% do crédito':'% da categoria';
+}
+function calc(){
+  const C=S.cred/100,n=Math.max(3,S.prazo|0),ta=S.ta/100,b=S.base/100;
+  const cat=C*(1+ta),sg=S.seg?cat*S.sx/100:0,fcM=C*b/n,taM=C*ta/n,P=fcM+taM+sg,P100=C/n+taM+sg;
+  $('p').innerHTML='<small>R$</small>'+brl(P).replace('R$','').trim();
+  $('lbl').textContent=S.base==75?'Parcela reduzida (75%) até a contemplação':'Parcela integral (100%)';
+  $('pcap').textContent=`${n} meses · crédito de ${brl(C)}`;
+  const rows=[['Fundo comum',`${pct(b*100)} do crédito ÷ ${n}`,brl(fcM)],['Taxa de administração',`${pct(ta*100)} ÷ ${n}`,brl(taM)],
+    S.seg?['Seguro prestamista',`${pct(S.sx,5)} × categoria (crédito + taxa)`,brl(sg)]:null].filter(Boolean);
+  $('tb').innerHTML=rows.map(r=>`<tr><td>${r[0]}<br><span class="cap">${r[1]}</span></td><td class="num">${r[2]}</td></tr>`).join('')
+    +`<tr class="tot"><td>Categoria (crédito + taxa)</td><td class="num">${brl(cat)}</td></tr>`;
+  $('mesMax').textContent=`de 1 a ${n-1}`;$('mes').max=n-1;
+
+  // contemplação
+  const k=S.mes|0,ok=k>=1&&k<n,e=S.base==75?S.esc/100:1,rem=n-k;
+  let L=0,E=0,lineL=[];
+  const embMax=S.lim==10?C*0.10:cat*0.25;
+  if(S.tipo==='livre'){
+    L=S.lmode==='rs'?money(S.lance):cat*num(S.lance)/100;
+    $('lanceHint').textContent=L>0?(S.lmode==='rs'?`Equivale a ${pct(L/cat*100)} da categoria (${brl(cat)})`:`Equivale a ${brl(L)} · base: categoria de ${brl(cat)}`):`Percentual sobre a categoria (crédito + taxa) de ${brl(cat)}.`;
+  }else if(S.tipo==='fixo'){
+    L=cat*0.25;$('fixoHint').textContent=`O lance fixo é sempre 25% da categoria: ${brl(L)}.`;
+  }
+  if(S.tipo!=='sorteio'){
+    const ep=num(S.emb),eBase=S.lim==10?C:cat;let Ev=eBase*ep/100;
+    let msg=[];
+    if(ep>S.lim){Ev=embMax;msg.push(`Acima do limite: usando ${pct(S.lim)} (${brl(embMax)}).`)}
+    if(Ev>L){Ev=L;if(L>0)msg.push('O embutido não pode passar do lance total.')}
+    E=Ev;
+    $('embHint').textContent=(E>0?`${brl(E)} sai do crédito. `:'')+`Máximo: ${brl(embMax)}. `+msg.join(' ');
+    $('bolso').value=L>0?(L-E).toLocaleString('pt-BR',{minimumFractionDigits:2}):'';
+  }
+  const totPlano=C*e+C*ta+sg*n,pago=P*k,saldo0=Math.max(totPlano-pago,0),saldo=Math.max(saldo0-L,0);
+  const minL=Math.max(saldo0*0.10,P);
+  $('minWarn').textContent=ok&&S.tipo==='livre'&&L>0&&L<minL-0.005?`Lance abaixo do mínimo do regulamento: ${brl(minL)} (10% do saldo devedor ou 1 parcela, o que for maior).`:'';
+  $('simEmpty').classList.toggle('hide',ok);$('simOut').classList.toggle('hide',!ok);
+  let txt=[];
+  if(ok){
+    const credLib=C*e-E,Ppos=rem>0?saldo0/rem:0;
+    $('credLib').innerHTML='<small>R$</small>'+brl(credLib).replace('R$','').trim();
+    const cells=[['Saldo devedor antes do lance',brl(saldo0)],['Lance total',L>0?`${brl(L)} (${pct(L/cat*100)})`:'—'],['Saldo após o lance',brl(saldo)]];
+    if(S.tipo==='sorteio')cells.splice(1,2,['Já pago até o mês '+k,brl(pago)],['Meses restantes',rem+' meses']);
+    $('lres').innerHTML=cells.map(c=>`<div><span class="cap">${c[0]}</span><b class="num">${c[1]}</b></div>`).join('');
+    // cenário redução de valor
+    let vP=rem>0?saldo/rem:0,vM=rem;const half=P/2;
+    if(saldo>0&&vP<half){vM=Math.max(1,Math.ceil(saldo/half));vP=saldo/vM}
+    // cenário redução de prazo
+    const tir=Ppos>0?Math.floor(L/Ppos):0,pM=saldo>0?Math.max(rem-tir,1):0,pP=pM?saldo/pM:0;
+    const card=(t,v,m,extra)=>`<div class="card"><h3>${t}</h3><span class="cap">Nova parcela</span><span class="v num">${brl(v)}</span><dl><dt>Parcelas restantes</dt><dd class="num">${m}</dd><dt>Prazo total</dt><dd class="num">${k+m} meses</dd>${extra||''}</dl></div>`;
+    if(S.tipo==='sorteio'){
+      $('cards').innerHTML=card('Após a contemplação',Ppos,rem,`<dt>Antes</dt><dd class="num">${brl(P)}</dd>`)+`<div class="card"><h3>Sem lance</h3><p class="cap">No sorteio não há lance a abater. A parcela muda só se o cliente escolher 100% do crédito no plano reduzido.</p></div>`;
+    }else{
+      $('cards').innerHTML=card('Redução no valor da parcela',vP,vM,vM<rem?`<dt>Limite de 50%</dt><dd>prazo ajustado</dd>`:'')+card('Redução na quantidade de parcelas',pP,pM,`<dt>Parcelas eliminadas</dt><dd class="num">${rem-pM}</dd>`);
+    }
+    $('simNote').textContent=S.base==75?(e==1?`Escolhendo 100%, o cliente recebe o crédito cheio e paga a diferença do fundo comum nas parcelas restantes (sem lance, a parcela iria de ${brl(P)} para ${brl(Ppos)}).`:`Escolhendo 75%, o cliente recebe ${brl(C*0.75)}${E>0?' menos o embutido':''} e, sem lance, continua pagando ${brl(P)}.`):'';
+    const tl={sorteio:'Sorteio',livre:'Lance livre',fixo:'Lance fixo'}[S.tipo];
+    txt=[`*Contemplação simulada: ${tl}, mês ${k}*`,S.base==75?`Crédito escolhido: ${S.esc}%`:'',
+      L>0?`Lance: ${brl(L)} (${pct(L/cat*100)} da categoria)${E>0?` · embutido ${brl(E)} · recursos próprios ${brl(L-E)}`:''}`:'',
+      `Crédito liberado: ${brl(credLib)}`,
+      S.tipo==='sorteio'?`Parcela após a contemplação: ${brl(Ppos)} por ${rem} meses`:
+      `Reduzindo a parcela: ${brl(vP)} por ${vM} meses\nReduzindo o prazo: ${brl(pP)} por ${pM} meses`];
+  }
+  calc.txt=['*Simulação de consórcio — Veículo*',`Crédito: ${brl(C)}`,`Prazo: ${n} meses`,
+    `${S.base==75?'Parcela reduzida (75%) até a contemplação':'Parcela'}: ${brl(P)}`,S.seg?'Inclui seguro prestamista':'Sem seguro prestamista',
+    ...txt,'Não há garantia de data de contemplação. Valores aproximados, sujeitos a reajuste anual pelo IPCA.'].filter(Boolean).join('\n');
+  save();
+}
+segBind('seg','seg',Number);segBind('base','base',Number);segBind('tipo','tipo',String);segBind('esc','esc',Number);segBind('lmode','lmode',String);segBind('lim','lim',Number);
+$('cred').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,12);S.cred=+d||0;e.target.value=(S.cred/100).toLocaleString('pt-BR',{minimumFractionDigits:2});calc()});
+$('prazo').addEventListener('input',e=>{S.prazo=+e.target.value||0;calc()});
+$('ta').addEventListener('input',e=>{S.ta=num(e.target.value);calc()});
+$('sx').addEventListener('input',e=>{S.sx=num(e.target.value);calc()});
+$('mes').addEventListener('input',e=>{S.mes=e.target.value;calc()});
+$('emb').addEventListener('input',e=>{S.emb=e.target.value;calc()});
+$('lance').addEventListener('input',e=>{if(S.lmode==='rs'){const d=e.target.value.replace(/\D/g,'').slice(0,12);S.lance=d;e.target.value=d?(+d/100).toLocaleString('pt-BR',{minimumFractionDigits:2}):''}else S.lance=e.target.value;calc()});
+$('reset').addEventListener('click',()=>{Object.assign(S,D);sync();calc()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(calc.txt);$('ok').textContent='Copiado.'}catch(e){$('ok').textContent='Não foi possível copiar aqui.'}setTimeout(()=>$('ok').textContent='',2500)});
+window.__calcSet=o=>{Object.assign(S,o);sync();calc()};
+window.__calcSet=o=>{Object.assign(S,o);sync();calc()};
+sync();calc();
+}
+</script><script>
+{
+const DEF={"data":"09/12/2026","grupos":{"003232":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Jun","lance":19.7963,"ass":67},"003247":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Jul","lance":16.0866,"ass":66},"003248":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Jul","lance":20.1502,"ass":66},"003250":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Jul","lance":15.4993,"ass":66},"003251":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Jul","lance":18.9761,"ass":66},"003253":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Ago","lance":20.556,"ass":65},"003256":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Ago","lance":21.7396,"ass":65},"003257":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Ago","lance":25.2592,"ass":65},"003258":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Ago","lance":21.1088,"ass":65},"003259":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Set","lance":16.3317,"ass":64},"003260":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Set","lance":23.1533,"ass":64},"003262":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Set","lance":22.2102,"ass":64},"003263":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Out","lance":20.8704,"ass":63},"003265":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Out","lance":20.4519,"ass":63},"003266":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Out","lance":21.0363,"ass":63},"003267":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Out","lance":22.5499,"ass":63},"003268":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Nov","lance":25.1475,"ass":62},"003269":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Nov","lance":27.3717,"ass":62},"003270":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Nov","lance":31.2208,"ass":62},"003272":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Nov","lance":25.7855,"ass":62},"003274":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Dez","lance":26.6752,"ass":61},"003275":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Dez","lance":25.1401,"ass":61},"003276":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Dez","lance":26.7398,"ass":61},"003277":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Dez","lance":25.6712,"ass":61},"003279":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Jan","lance":29.7213,"ass":60},"003280":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Jan","lance":31.6209,"ass":60},"003281":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Jan","lance":30.7885,"ass":60},"003282":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Fev","lance":30.3788,"ass":59},"003283":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Fev","lance":32.5707,"ass":59},"003291":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Abr","lance":32.0544,"ass":57},"003293":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Abr","lance":38.6531,"ass":57},"003294":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Mai","lance":37.6135,"ass":56},"003298":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Jun","lance":43.1213,"ass":55},"003299":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Jun","lance":40.5969,"ass":55},"003300":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Jul","lance":47.1652,"ass":54},"003301":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Jul","lance":43.4412,"ass":54},"003303":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Ago","lance":54.072,"ass":53},"003308":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Out","lance":46.1107,"ass":51},"003309":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Nov","lance":54.6272,"ass":50},"003310":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Jan","lance":51.9203,"ass":48},"003313":{"venc":"10/12","data":"17/12/2026","ind":"IPCA Jun","lance":63.05,"ass":43},"003314":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Mai","lance":55.7107,"ass":44},"003317":{"venc":"10/12","data":"17/12/2026","ind":"IPCA Ago","lance":52.7298,"ass":41},"003320":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Out","lance":60.4891,"ass":39},"003321":{"venc":"10/12","data":"17/12/2026","ind":"IPCA Nov","lance":57.4316,"ass":38},"003322":{"venc":"10/12","data":"17/12/2026","ind":"IPCA Dez","lance":60.986,"ass":37},"003323":{"venc":"10/12","data":"17/12/2026","ind":"IPCA Dez","lance":58.3173,"ass":37},"003324":{"venc":"20/12","data":"24/12/2026","ind":"IPCA Jun","lance":67.8376,"ass":31},"003333":{"venc":"10/12","data":"17/12/2026","ind":"IPCA Nov","lance":58.3581,"ass":2}},"planos":[{"id":3104,"nome":"75% LIGHT - PESADOS","fam":"Pesados","base":75,"ta":14.5,"min":190000,"max":350000,"grupos":[["003313",84,6]]},{"id":3105,"nome":"100% INTEGRAL - PESADOS","fam":"Pesados","base":100,"ta":14.5,"min":190000,"max":300000,"grupos":[["003313",84,6]]},{"id":3140,"nome":"75% LIGHT - P.A.C FX.III","fam":"P.A.C.","base":75,"ta":14.5,"min":190000,"max":380000,"grupos":[["003324",100,10]]},{"id":3141,"nome":"100% INTEGRAL - P.A.C FX.III","fam":"P.A.C.","base":100,"ta":14.5,"min":190000,"max":380000,"grupos":[["003324",100,10]]},{"id":3231,"nome":"PLANO 75% LIGHT 72M TX 22% FXI","fam":"Plano 72M","base":75,"ta":22,"min":50000,"max":78000,"grupos":[["003323",72,0],["003321",72,0]]},{"id":3232,"nome":"PLANO 100% 72M 22% FXI","fam":"Plano 72M","base":100,"ta":22,"min":50000,"max":80000,"grupos":[["003323",72,0]]},{"id":3233,"nome":"PLANO 75% LIGHT 60M TX 20% FXI","fam":"Plano 60M","base":75,"ta":20,"min":50000,"max":80000,"grupos":[["003314",47,0],["003317",50,0]]},{"id":3234,"nome":"PLANO 100% 60M 20% FXI","fam":"Plano 60M","base":100,"ta":20,"min":50000,"max":80000,"grupos":[["003323",60,0],["003317",50,0],["003314",47,0]]},{"id":3235,"nome":"PLANO 75% LIGHT 48M 18% FXI","fam":"Plano 48M","base":75,"ta":18,"min":50000,"max":80000,"grupos":[["003309",41,0],["003300",37,0],["003301",37,0],["003310",43,0],["003308",40,0],["003303",38,0]]},{"id":3236,"nome":"PLANO 100% 48M TX 18% FXI","fam":"Plano 48M","base":100,"ta":18,"min":50000,"max":80000,"grupos":[["003310",43,0],["003300",37,0],["003301",37,0],["003323",48,0],["003309",41,0],["003308",40,0],["003303",38,0]]},{"id":3237,"nome":"PLANO 75% 36M TX 16% FXI","fam":"Plano 36M","base":75,"ta":16,"min":50000,"max":70000,"grupos":[["003294",29,0],["003293",28,0],["003291",28,0],["003298",30,0],["003299",36,0]]},{"id":3238,"nome":"PLANO 100% 36M TX 16% FXI","fam":"Plano 36M","base":100,"ta":16,"min":50000,"max":70000,"grupos":[["003293",28,0],["003291",28,0],["003299",36,0],["003298",30,0],["003294",29,0]]},{"id":3239,"nome":"PLANO 75% LIGHT 24M TX 15%","fam":"Plano 24M","base":75,"ta":15,"min":50000,"max":70000,"grupos":[["003275",24,0],["003274",24,0],["003276",24,0],["003277",24,0],["003266",22,0],["003263",22,0],["003265",22,0],["003267",22,0],["003247",19,0],["003250",19,0],["003251",19,0],["003248",19,0],["003258",20,0],["003257",24,4],["003256",20,0],["003253",20,0],["003232",18,0],["003280",24,0],["003279",24,0],["003281",24,0],["003262",21,0],["003259",21,0],["003260",21,0],["003272",23,0],["003270",23,0],["003269",23,0],["003268",23,0],["003283",24,0],["003282",24,0]]},{"id":3240,"nome":"PLANO 100% 24M TX 15% FXI","fam":"Plano 24M","base":100,"ta":15,"min":50000,"max":70000,"grupos":[["003283",24,0],["003282",24,0],["003272",23,0],["003268",23,0],["003270",23,0],["003269",23,0],["003280",24,0],["003279",24,0],["003281",24,0],["003259",21,0],["003262",21,0],["003260",21,0],["003267",22,0],["003266",22,0],["003263",22,0],["003265",22,0],["003247",19,0],["003250",19,0],["003251",19,0],["003248",19,0],["003276",24,0],["003275",24,0],["003277",24,0],["003274",24,0],["003232",18,0],["003256",20,0],["003258",20,0],["003257",24,4],["003253",20,0]]},{"id":3252,"nome":"PLANO 75% LIGHT 24M 13% FXII","fam":"Plano 24M FXII","base":75,"ta":13,"min":0,"max":0,"grupos":[]},{"id":3253,"nome":"PLANO 100% 24M TX13% FXII","fam":"Plano 24M FXII","base":100,"ta":13,"min":0,"max":0,"grupos":[]},{"id":3513,"nome":"NOVO PL PRATEL AUTO100% 72 M","fam":"Prateleira 72M","base":100,"ta":17,"min":90000,"max":180000,"grupos":[["003322",72,0],["003320",72,0]]},{"id":3514,"nome":"NOVO PL PRATEL AUTO 75% 72 M","fam":"Prateleira 72M","base":75,"ta":17,"min":90000,"max":180000,"grupos":[["003322",72,0],["003320",72,0]]},{"id":3515,"nome":"NOVO PL PRATEL AUTO 100% 60 M","fam":"Prateleira 60M","base":100,"ta":17,"min":90000,"max":180000,"grupos":[["003320",60,0],["003322",60,0]]},{"id":3516,"nome":"NOVO PL PRATEL AUTO 75% 60 M","fam":"Prateleira 60M","base":75,"ta":17,"min":90000,"max":180000,"grupos":[["003322",60,0],["003320",60,0]]},{"id":3517,"nome":"NOVO PL PRATEL AUTO 100% 48 M","fam":"Prateleira 48M","base":100,"ta":17,"min":90000,"max":180000,"grupos":[["003320",48,0],["003322",48,0]]},{"id":3518,"nome":"NOVO PL PRATEL AUTO 75% 48 M","fam":"Prateleira 48M","base":75,"ta":17,"min":90000,"max":180000,"grupos":[["003322",48,0],["003320",48,0]]},{"id":3519,"nome":"NOVO PL PRATEL AUTO 100% 36 M","fam":"Prateleira 36M","base":100,"ta":17,"min":90000,"max":150000,"grupos":[["003322",36,0],["003320",36,0]]},{"id":3520,"nome":"NOVO PL PRATEL AUTO 75% 36 M","fam":"Prateleira 36M","base":75,"ta":17,"min":90000,"max":180000,"grupos":[["003322",36,0],["003320",36,0]]},{"id":3543,"nome":"NOVO PL PADRÃO AUTO 100% FXI","fam":"Padrão 84M","base":100,"ta":24,"min":50000,"max":80000,"grupos":[["003333",84,1]]},{"id":3542,"nome":"NOVO PL PADRÃO AUTO 75% FX I","fam":"Padrão 84M","base":75,"ta":24,"min":50000,"max":80000,"grupos":[["003333",84,1]]}]};
+const SEG=0.08168;
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const brl0=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const pc=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const iso=d=>{const[a,b,c]=String(d).split('/');return c+'-'+b+'-'+a};
+const fim=(data,n)=>{const[d,m,y]=data.split('/').map(Number);const t=(m-1)+(n-1);return MES[t%12]+'/'+(y+Math.floor(t/12))};
+const hoje=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()};
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let BASE=clone(DEF),ORIG=clone(DEF);
+const loc=LS('farol-base');if(loc&&loc.planos)BASE=loc;
+const K='farol-busca-v1';
+let B={termo:'0',cred:'6000000',parc:'',pressa:'ja',din:'',plano:'todos',sel:null,nome:'',foco:'rapido',tema:'escuro',vend:'Jairo Vieira',cargo:'Consultor de consórcio',tel:'(75) 99100-1828',insta:'',foto:''};
+const s0=LS(K);if(s0&&s0.pressa)B={...B,...s0};
+const save=()=>LS(K,B);
+const mfmt=d=>d?(+d/100).toLocaleString('pt-BR',{minimumFractionDigits:2}):'';
+function money(id,key){$(id).addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,12);B[key]=d;e.target.value=mfmt(d);run()})}
+function seg(id,key){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;B[key]=b.dataset.v;if(key==='pressa')B.foco=B.pressa==='sem'?'parcela':'rapido';sync();run()})}
+function sync(){for(const[id,k]of[['bPressa','pressa'],['bPlano','plano'],['bTermo','termo'],['cFoco','foco'],['cTema','tema']])for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===B[k]);
+  $('bCred').value=mfmt(B.cred);$('bParc').value=mfmt(B.parc);$('bDin').value=mfmt(B.din);
+  for(const[id,k]of[['cNome','nome'],['cVend','vend'],['cCargo','cargo'],['cTel','tel'],['cInsta','insta']])$(id).value=B[k];}
+let LIST=[];
+const key=x=>x.g+'-'+x.base+'-'+x.n;
+function run(){
+  const C=(+B.cred||0)/100,max=(+B.parc||0)/100,din=(+B.din||0)/100,G=BASE.grupos;
+  $('bBase').textContent=`Base de ${BASE.data}: ${Object.keys(G).length} grupos em ${BASE.planos.length} planos.`;
+  let warn='';
+  const mins=BASE.planos.filter(p=>p.max).map(p=>p.min),maxs=BASE.planos.map(p=>p.max);
+  const lo=Math.min(...mins),hi=Math.max(...maxs);
+  if(C&&C<lo)warn=`O menor crédito referenciado em andamento é ${brl0(lo)}.`;
+  else if(C>hi)warn=`O maior crédito referenciado em andamento é ${brl0(hi)}.`;
+  else if(C&&!BASE.planos.some(p=>p.max&&C>=p.min&&C<=p.max))warn='Não há crédito referenciado nesse valor. Ajuste para o valor mais próximo.';
+  const all=[];
+  if(C>0)for(const p of BASE.planos){
+    if(!p.max||C<p.min||C>p.max)continue;
+    if(B.plano!=='todos'&&String(p.base)!==B.plano)continue;
+    for(const[g,n,pg0]of p.grupos){const gi=G[g];if(!gi)continue;const pg=B.termo==='1'?pg0:0;
+      const cat=C*(1+p.ta/100),sg=cat*SEG/100,par=C*(p.base/100+p.ta/100)/n+sg;
+      const ok10=+g<=3300,emb=ok10?C*0.10:cat*0.25,L=cat*gi.lance/100,rp=Math.max(L-emb,0);
+      all.push({fam:p.fam,base:p.base,ta:p.ta,g,n,pg,cat,p:par,emb,ok10,lm:gi.lance,L,rp,cob:rp>0?din/rp:Infinity,lp:(din+emb)/cat*100,C,gi});}
+  }
+  const ok=all.filter(x=>!max||x.p<=max+0.005);
+  let r=[],fb=false;
+  if(B.pressa==='ja'){r=ok.filter(x=>x.cob>=1).sort((a,b)=>a.rp-b.rp||a.p-b.p);if(!r.length&&ok.length){fb=true;r=ok.slice().sort((a,b)=>b.cob-a.cob||a.rp-b.rp)}}
+  else if(B.pressa==='ano'){r=ok.filter(x=>x.cob>=0.6).sort((a,b)=>b.cob-a.cob||a.n-b.n);if(!r.length&&ok.length){fb=true;r=ok.slice().sort((a,b)=>b.cob-a.cob||a.n-b.n)}}
+  else r=ok.slice().sort((a,b)=>a.p-b.p||a.ta-b.ta);
+  const seen=new Set();r=r.filter(x=>{const k=x.g+'-'+x.n;if(seen.has(k))return false;seen.add(k);return true}).slice(0,6);
+  for(const x of r)x.alt=ok.find(y=>y.g===x.g&&y.n===x.n&&y.base!==x.base);
+  LIST=r;
+  if(fb)warn=(warn?warn+' ':'')+(B.pressa==='ja'?'O dinheiro informado não cobre o lance médio de nenhum grupo. Abaixo, os mais próximos.':'O dinheiro informado não chega a 60% do lance médio de nenhum grupo. Abaixo, os mais próximos.');
+  if(!r.length&&all.length&&!ok.length)warn='Nenhum grupo cabe na parcela máxima. Aumente a parcela, aceite o plano 75% ou reduza o crédito.';
+  $('bWarn').textContent=warn;
+  $('bHead').textContent={ja:'Grupos para contemplar logo',ano:'Grupos para contemplar em até 12 meses',sem:'Grupos com a menor parcela'}[B.pressa];
+  if(!r.some(x=>key(x)===B.sel))B.sel=r[0]?key(r[0]):null;
+  $('bRes').innerHTML=r.length?r.map((x,i)=>{const cobT=x.rp===0?'<span class="selo verde">Sem lance do bolso</span>':(x.cob>=1?'<span class="selo verde">Dinheiro cobre a média</span>':`<span class="selo verm">Faltam ${brl0(x.rp-din)} p/ a média</span>`);
+    return `<button type="button" class="gr" data-id="${key(x)}" aria-pressed="${key(x)===B.sel}"><div><span class="selo${i?'':' ouro'}">${i?(i+1)+'ª opção':'Melhor opção'}</span>${cobT}${x.pg?`<span class="selo verm">Paga ${x.pg} parcela${x.pg>1?'s':''} na contemplação</span>`:''}<div class="t">Grupo ${x.g}</div><span class="cap">${esc(x.fam)} ${x.base}%${x.base==75?' (parcela reduzida)':''} · taxa ${pc(x.ta)} · embutido ${x.ok10?'10%':'25%'}</span></div>
+    <div class="pv num">${brl(x.p)}<div class="cap" style="font:400 13px Inter,sans-serif">por mês${x.alt?` · ${x.alt.base}%: ${brl(x.alt.p)}`:''}</div></div>
+    <div class="m"><span>Faltam <b>${x.n} meses</b></span><span>Lance médio <b>${pc(x.lm)}</b> (${brl0(x.L)})</span><span>Do bolso p/ a média <b>${brl0(x.rp)}</b></span><span>Lance possível <b>${pc(x.lp)}</b></span><span>Assembleia <b>${esc(x.gi.data.slice(0,5))}</b></span></div></button>`}).join(''):`<div class="empty">${C?'Sem grupos para esses filtros.':'Informe o crédito desejado.'}</div>`;
+  $('cmpBox').classList.toggle('hide',r.length<2);
+  $('cmpBody').innerHTML=r.map((x,i)=>`<tr data-id="${key(x)}" class="${key(x)===B.sel?'on':''}" style="cursor:pointer"><td>${i+1}</td><td>${x.g}</td><td>${esc(x.fam)} ${x.base}%</td><td class="num">${brl(x.p)}</td><td>${x.n}</td><td>${pc(x.ta)}</td><td>${pc(x.lm)}</td><td class="num">${brl0(x.rp)}</td><td class="num">${brl0(x.emb)}</td><td>${esc(x.gi.data.slice(0,5))}</td></tr>`).join('');
+  card();save();
+}
+function card(){
+  const x=LIST.find(x=>key(x)===B.sel);
+  if(!x){$('cBox').innerHTML='<div class="empty">Nenhum grupo escolhido ainda.</div>';card.txt='';card.x=null;return}
+  const din=(+B.din||0)/100,nome=B.nome.trim(),N=nome?nome+', ':'';const ate=fim(x.gi.data,x.n);
+  const fast=x.cob>=1&&B.pressa==='ja';let h,items;
+  const lanceTxt=din>0?`Com ${brl0(din)} do seu bolso e ${brl0(x.emb)} do próprio crédito (lance embutido), seu lance chega a ${pc(x.lp)}. A média recente do grupo é ${pc(x.lm)}.`:`Você pode usar até ${brl0(x.emb)} do próprio crédito como lance embutido, sem tirar do bolso.`;
+  if(B.foco==='rapido'){h=fast?`${N}seu carro pode chegar em poucos meses`:`${N}o caminho mais curto até o seu carro`;
+    items=[`Grupo ${x.g} com lance médio de ${pc(x.lm)} nas últimas assembleias${x.lm<30?', um dos menores disponíveis hoje':''}.`,lanceTxt,`Próxima assembleia: ${x.gi.data}. Você concorre por sorteio e por lance todo mês.`,`Mesmo sem lance, você recebe o crédito no máximo até ${ate}, quando o grupo termina.`,`Sem juros: taxa de administração de ${pc(x.ta)} no total, diluída nas parcelas.`];}
+  else if(B.foco==='parcela'){h=`${N}um carro de ${brl0(x.C)} com parcela de ${brl(x.p)}`;
+    items=[x.base==75?'Até ser contemplado, você paga a parcela reduzida: só 75% do valor do bem entra na conta.':'Parcela integral, sem surpresas até a contemplação.','Sem juros e sem entrada. A parcela só é corrigida uma vez por ano, pelo IPCA.','Seguro prestamista incluso: em caso de morte ou invalidez por acidente, a dívida é quitada.',lanceTxt,`Você recebe o crédito no máximo até ${ate}, quando o grupo termina.`];}
+  else{h=`${N}seu carro sem pagar juros`;
+    items=[`Custo total: taxa de administração de ${pc(x.ta)} no plano inteiro, não é ao mês.`,'Sem juros sobre juros: você paga o carro, a taxa e o seguro, nada além disso.','Crédito com poder de compra à vista para negociar carro novo ou seminovo de até 5 anos.',lanceTxt,`Você recebe o crédito no máximo até ${ate}, quando o grupo termina.`];}
+  if(x.pg)items.push(`Na contemplação, este grupo pede o pagamento de ${x.pg} parcela${x.pg>1?'s':''}.`);
+  const legal=`Simulação com base de ${BASE.data}. Contemplação por sorteio ou lance, sem data garantida antes do fim do grupo. Valores aproximados, sujeitos a reajuste anual pelo IPCA. Consórcio Itadil · Administradora Disal.`;
+  const foto=B.foto||'assets/jairo_foto.jpg',claro=B.tema==='claro';
+  $('cBox').innerHTML=`<div class="cli${claro?' claro':''}" id="cliCard">
+   <div class="hd"><img src="assets/${claro?'logo_light':'logo_dark'}.png" alt="Jairo Vieira"><span class="tag">Consórcio de veículo</span></div>
+   <div class="bd"><p class="k">Grupo ${x.g} · faltam ${x.n} meses</p><h3>${esc(h)}</h3>
+   <div class="hl"><div><span>Crédito</span><b>${brl0(x.C)}</b></div><div><span>Parcela${x.base==75?' reduzida':''}</span><b>${brl(x.p)}</b></div></div>
+   <ul>${items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+   <div class="pt"><img src="assets/logo_itadil.png" alt="Consórcio Itadil"><img src="assets/logo_disal.png" alt="Disal Consórcio"></div></div>
+   <div class="ft"><div class="who"><img src="${esc(foto)}" alt=""><div><b contenteditable="true" spellcheck="false" data-k="vend">${esc(B.vend)}</b><span contenteditable="true" spellcheck="false" data-k="cargo">${esc(B.cargo)}</span></div></div>
+   <div class="ct"><div contenteditable="true" spellcheck="false" data-k="tel">${esc(B.tel)}</div><div contenteditable="true" spellcheck="false" data-k="insta">${esc(B.insta)}</div></div></div>
+   <p class="lg">${esc(legal)}</p></div>`;
+  card.txt=[`*${h}*`,'',`Crédito: ${brl0(x.C)}`,`Parcela${x.base==75?' reduzida':''}: ${brl(x.p)} · ${x.n} meses · grupo ${x.g}`,'',...items.map(i=>'✅ '+i),'',`${B.vend} · ${B.cargo}`,`${B.tel} · ${B.insta}`,'_'+legal+'_'].join('\n');
+  card.x=x;
+}
+money('bCred','cred');money('bParc','parc');money('bDin','din');seg('bPressa','pressa');seg('bPlano','plano');seg('cFoco','foco');seg('cTema','tema');seg('bTermo','termo');
+const pick=id=>{B.sel=id;run();if(matchMedia('(max-width:760px)').matches)$('cardSec').scrollIntoView({behavior:'smooth'})};
+$('bRes').addEventListener('click',e=>{const b=e.target.closest('.gr');if(b)pick(b.dataset.id)});
+$('cmpBody').addEventListener('click',e=>{const t=e.target.closest('tr');if(t)pick(t.dataset.id)});
+for(const[id,k]of[['cNome','nome'],['cVend','vend'],['cCargo','cargo'],['cTel','tel'],['cInsta','insta']])$(id).addEventListener('input',e=>{B[k]=e.target.value;card();save()});
+$('cBox').addEventListener('input',e=>{const el=e.target.closest('[data-k]');if(!el)return;B[el.dataset.k]=el.textContent.trim();const m={vend:'cVend',cargo:'cCargo',tel:'cTel',insta:'cInsta'}[el.dataset.k];if(m)$(m).value=B[el.dataset.k];save()});
+$('cFoto').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=240;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,240,240);B.foto=c.toDataURL('image/jpeg',.85);save();card()};img.src=URL.createObjectURL(f)});
+const flash=(id,t)=>{$(id).textContent=t;setTimeout(()=>$(id).textContent='',3000)};
+$('cCopy').addEventListener('click',async()=>{if(!card.txt)return;try{await navigator.clipboard.writeText(card.txt);flash('cOk','Texto copiado.')}catch(e){flash('cOk','Não foi possível copiar aqui.')}});
+$('cImg').addEventListener('click',()=>{const el=$('cliCard');if(!el)return;if(typeof html2canvas==='undefined'){flash('cOk','Sem internet para gerar a imagem.');return}
+  document.activeElement&&document.activeElement.blur();
+  const mk=()=>html2canvas(el,{backgroundColor:null,scale:2,useCORS:true}).then(c=>new Promise(res=>c.toBlob(res,'image/png')));
+  const baixar=b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='farol-'+(B.nome||'cliente').toLowerCase().replace(/\s+/g,'-')+'.png';document.body.appendChild(a);a.click();a.remove();flash('cOk','Imagem baixada.')};
+  let p;try{p=mk();navigator.clipboard.write([new ClipboardItem({'image/png':p})]).then(()=>flash('cOk','Imagem copiada. Cole no WhatsApp.')).catch(()=>p.then(baixar).catch(()=>flash('cOk','Não foi possível gerar a imagem aqui.')))}
+  catch(e){(p||mk()).then(baixar).catch(()=>flash('cOk','Não foi possível gerar a imagem aqui.'))}});
+$('cCalc').addEventListener('click',()=>{const x=card.x;if(!x||!window.__calcSet)return;window.__calcSet({cred:Math.round(x.C*100),prazo:x.n,ta:x.ta,base:x.base,seg:1,lim:x.ok10?10:25});location.hash='calculadora'});
+// ---- base de grupos
+function baseView(){
+  $('baseInfo').textContent=`Base atual: ${BASE.data}${BASE.local?' (atualizada neste navegador)':''} · ${Object.keys(BASE.grupos).length} grupos em ${BASE.planos.length} planos.`;
+  $('lPlano').innerHTML=BASE.planos.map((p,i)=>`<option value="${i}">${esc(p.nome)}</option>`).join('');
+  $('baseBody').innerHTML=BASE.planos.map(p=>`<tr><td>${esc(p.nome)}</td><td>${p.base}%</td><td>${pc(p.ta)}</td><td class="num">${p.max?brl0(p.min)+' a '+brl0(p.max):'só marca/modelo'}</td><td>${p.grupos.map(g=>g[0]).join(', ')||'—'}</td></tr>`).join('');
+}
+let LIDO=null;
+const RX=/(\d{6})\s+(\d{2}\/\d{2}\/\d{4})\s+(\d{1,3})\s*-\s*(\d{2}\/\d{2}\/\d{4})\s+(\S+)\s+(\d+)\s+(\d{2,3})\s+([\d.,]+)\s+([\d.,]+)\s+R\$\s*([\d.,]+)/g;
+const nf=s=>parseFloat(s.includes(',')&&!s.includes('.')?s.replace(',','.'):s.replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
+$('lLer').addEventListener('click',()=>{const t=$('lTexto').value;const rows=[];let m;RX.lastIndex=0;
+  while((m=RX.exec(t)))rows.push({g:m[1],venc:m[2].slice(0,5),ass:+m[3],data:m[4],ind:m[5].replace(/^IPCA-ANUAL-/,'IPCA ').replace(/^IPCA (\w)(\w+)/,(a,b,c)=>'IPCA '+b+c.toLowerCase()),pg:+m[6],n:+m[7],lance:nf(m[8]),ta:nf(m[9])});
+  LIDO=rows.length?rows:null;$('lAplicar').disabled=!LIDO;
+  const p=BASE.planos[+$('lPlano').value];
+  const difTa=LIDO&&LIDO.some(r=>Math.abs(r.ta-p.ta)>0.01);
+  $('lPrev').innerHTML=LIDO?`<p class="cap">${rows.length} grupo${rows.length>1?'s':''} lido${rows.length>1?'s':''} para <b>${esc(p.nome)}</b>.</p>${difTa?'<p class="warn">A taxa da lista é diferente da taxa deste plano. Confira se escolheu o plano certo.</p>':''}<div class="scroll"><table><thead><tr><th>Grupo</th><th>Assembleia</th><th>Meses</th><th>Paga na contempl.</th><th>Lance médio</th><th>Taxa</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.g}</td><td>${r.ass} · ${r.data.slice(0,5)}</td><td>${r.n}</td><td>${r.pg}</td><td>${pc(r.lance)}</td><td>${pc(r.ta)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="warn">Não encontrei linhas de grupo no texto. Copie a tabela inteira, do título até a última linha.</p>';});
+$('lAplicar').addEventListener('click',()=>{if(!LIDO)return;const p=BASE.planos[+$('lPlano').value];
+  for(const r of LIDO)BASE.grupos[r.g]={venc:r.venc,data:r.data,ind:r.ind,lance:r.lance,ass:r.ass};
+  p.grupos=LIDO.map(r=>[r.g,r.n,r.pg]);p.ta=LIDO[0].ta;
+  const used=new Set(BASE.planos.flatMap(q=>q.grupos.map(g=>g[0])));for(const g of Object.keys(BASE.grupos))if(!used.has(g))delete BASE.grupos[g];
+  BASE.data=hoje();BASE.local=true;LS('farol-base',BASE);LIDO=null;$('lAplicar').disabled=true;$('lTexto').value='';$('lPrev').innerHTML='';
+  flash('lOk','Base atualizada.');baseView();run();window.__farol.onBase&&window.__farol.onBase();});
+$('bExport').addEventListener('click',async()=>{const o=clone(BASE);delete o.local;try{await navigator.clipboard.writeText(JSON.stringify(o));flash('bOk','Base copiada.')}catch(e){flash('bOk','Não foi possível copiar aqui.')}});
+$('bReset').addEventListener('click',()=>{BASE=clone(ORIG);try{localStorage.removeItem('farol-base')}catch(e){}flash('bOk','Base original restaurada.');baseView();run()});
+function route(){const h=location.hash.slice(1)||'busca';const v={busca:['v-busca','cardSec'],calculadora:['v-calc'],base:['v-base'],divulgacao:['v-div']}[h]||['v-busca','cardSec'];
+  for(const id of['v-busca','cardSec','v-calc','v-base','v-div'])$(id).classList.toggle('hide',!v.includes(id));
+  for(const a of document.querySelectorAll('nav.tabs a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+(v[0]==='v-busca'?'busca':h)?'page':'false');}
+addEventListener('hashchange',route);
+window.__farol={get BASE(){return BASE},onBase:null};
+sync();baseView();run();route();
+// grupos.json publicado no GitHub, se for mais novo que a base em uso
+fetch('grupos.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.planos)return;ORIG=clone(j);if(iso(j.data)>iso(BASE.data)||(!BASE.local&&iso(j.data)>=iso(BASE.data))){BASE=clone(j);try{localStorage.removeItem('farol-base')}catch(e){}baseView();run();window.__farol.onBase&&window.__farol.onBase()}}).catch(()=>{});
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const brl0=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const pc=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const SEG=0.08168,LBL={A:'LANCE BAIXO',B:'RETA FINAL',C:'ASSEMBLEIA',D:'GRUPO COMEÇANDO'};
+let D={cat:'A',fmt:'feed',cred:'6000000',tit:'',sub:'',cta:''};
+try{const s=JSON.parse(localStorage.getItem('farol-div'));if(s&&s.cat)D={...D,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem('farol-div',JSON.stringify(D))}catch(e){}};
+const perfil=()=>{try{return JSON.parse(localStorage.getItem('farol-busca-v1'))||{}}catch(e){return{}}};
+const IMG={};const load=src=>IMG[src]||(IMG[src]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src}));
+function dados(){
+  const BASE=window.__farol.BASE,C=(+D.cred||0)/100,G=BASE.grupos,rows=[];
+  for(const p of BASE.planos){if(!p.max||C<p.min||C>p.max)continue;
+    for(const[g,n]of p.grupos){const gi=G[g];if(!gi)continue;const cat=C*(1+p.ta/100);
+      rows.push({g,n,base:p.base,ta:p.ta,gi,par:C*(p.base/100+p.ta/100)/n+cat*SEG/100})}}
+  const by={};for(const r of rows){const k=r.g;if(!by[k]||r.par<by[k].par)by[k]=r}
+  const U=Object.values(by);
+  return {C,U,data:BASE.data};
+}
+function auto(){
+  const {C,U}=dados();if(!U.length)return{tit:'Sem grupos nesse crédito',sub:'',cta:'',lista:[]};
+  const cta='Chame no WhatsApp e simule a sua';
+  if(D.cat==='A'){const l=U.slice().sort((a,b)=>a.gi.lance-b.gi.lance).slice(0,3);
+    return{tit:`Lance médio a partir de ${pc(l[0].gi.lance)}`,sub:`Grupos com os menores lances do mês · crédito de ${brl0(C)}`,cta,lista:l.map(r=>[`Grupo ${r.g}`,`lance médio ${pc(r.gi.lance)}`,`${r.n} meses · parcelas a partir de ${brl(r.par)}`])};}
+  if(D.cat==='B'){const l=U.slice().sort((a,b)=>a.n-b.n||a.gi.lance-b.gi.lance).slice(0,3);
+    return{tit:`Seu crédito em até ${l[0].n} meses, mesmo sem lance`,sub:`Grupos na reta final · crédito de ${brl0(C)}`,cta,lista:l.map(r=>[`Grupo ${r.g}`,`faltam ${r.n} meses`,`lance médio ${pc(r.gi.lance)} · parcelas a partir de ${brl(r.par)}`])};}
+  if(D.cat==='C'){const iso=d=>d.split('/').reverse().join('-');const prox=U.map(r=>r.gi.data).sort((a,b)=>iso(a)<iso(b)?-1:1)[0];
+    const l=U.filter(r=>r.gi.data===prox).sort((a,b)=>a.gi.lance-b.gi.lance).slice(0,3);
+    return{tit:`Próxima assembleia: ${prox.slice(0,5)}`,sub:`Garanta sua cota e comece a concorrer por sorteio e lance`,cta,lista:l.map(r=>[`Grupo ${r.g}`,`lance médio ${pc(r.gi.lance)}`,`${r.n} meses · parcelas a partir de ${brl(r.par)}`])};}
+  let l=U.slice().sort((a,b)=>(a.gi.ass||99)-(b.gi.ass||99)||b.n-a.n);const r=l[0];l=l.filter(x=>(x.gi.ass||99)<=12).slice(0,2);if(!l.length)l=[r];
+  return{tit:`Entre no começo do grupo ${r.g}`,sub:`${r.gi.ass?r.gi.ass+'ª assembleia · ':''}${r.n} meses de sorteios e lances pela frente`,cta,lista:l.map(x=>[`Grupo ${x.g}`,`${x.n} meses`,`crédito de ${brl0(C)} · parcelas a partir de ${brl(x.par)}`])};
+}
+function wrap(ctx,t,maxW){const w=t.split(' '),L=[];let c='';for(const x of w){const tt=c?c+' '+x:x;if(ctx.measureText(tt).width>maxW&&c){L.push(c);c=x}else c=tt}if(c)L.push(c);return L}
+let busy=0;
+async function draw(){
+  const my=++busy,A=auto(),tit=D.tit||A.tit,sub=D.sub||A.sub,cta=D.cta||A.cta;
+  $('dTit').placeholder=A.tit;$('dSub').placeholder=A.sub;$('dCta').placeholder=A.cta;
+  const {C,data}=dados();
+  $('dWarn').textContent=A.lista.length?'':'Nenhum grupo com crédito referenciado nesse valor.';
+  const story=D.fmt==='story',W=1080,H=story?1920:1350,cv=$('dCv');cv.width=W;cv.height=H;
+  const [bg,logo,it,di]=await Promise.all([load(`assets/divulgacao_${D.cat}.jpg`),load('assets/logo_dark.png'),load('assets/logo_itadil.png'),load('assets/logo_disal.png')]);
+  try{await Promise.all(['700 60px "Space Grotesk"','600 30px Inter','400 26px Inter'].map(f=>document.fonts.load(f)))}catch(e){}
+  if(my!==busy)return;
+  const x=cv.getContext('2d');x.fillStyle='#161a1e';x.fillRect(0,0,W,H);
+  if(bg)x.drawImage(bg,0,0,1080,1350);
+  const gr=x.createLinearGradient(0,story?900:520,0,story?1400:800);gr.addColorStop(0,'rgba(22,26,30,0)');gr.addColorStop(1,'rgba(22,26,30,1)');x.fillStyle=gr;x.fillRect(0,story?900:520,W,story?500:280);if(!story){x.fillStyle='#161a1e';x.fillRect(0,800,W,550)}
+  if(story){x.fillStyle='#161a1e';x.fillRect(0,1400,W,H-1400)}
+  const M=72;let y=story?760:600;
+  // logo no topo (status) ou canto
+  
+  // tag
+  x.font='700 26px Inter';const tg=LBL[D.cat],tw=x.measureText(tg).width+44;
+  x.fillStyle='#d8ae5e';x.beginPath();x.roundRect(M,y,tw,50,25);x.fill();x.fillStyle='#161a1e';x.textBaseline='middle';x.fillText(tg,M+22,y+26);
+  y+=86;x.textBaseline='alphabetic';
+  x.fillStyle='#f3f1ec';x.font=(story?'700 64px':'700 58px')+' "Space Grotesk", Inter, sans-serif';for(const l of wrap(x,tit,W-2*M).slice(0,3)){y+=story?66:60;x.fillText(l,M,y)}
+  y+=50;x.fillStyle='#b9b5ad';x.font='400 30px Inter, sans-serif';for(const l of wrap(x,sub,W-2*M).slice(0,2)){x.fillText(l,M,y);y+=40}
+  y+=14;
+  for(const r of A.lista.slice(0,story?3:2)){x.strokeStyle='rgba(216,174,94,.35)';x.lineWidth=2;x.beginPath();x.moveTo(M,y);x.lineTo(W-M,y);x.stroke();
+    y+=story?50:46;x.font='700 36px "Space Grotesk", Inter, sans-serif';x.fillStyle='#d8ae5e';x.fillText(r[0],M,y);
+    x.font='600 30px Inter, sans-serif';x.fillStyle='#f3f1ec';const rw=x.measureText(r[1]).width;x.fillText(r[1],W-M-rw,y);
+    y+=story?40:36;x.font='400 26px Inter, sans-serif';x.fillStyle='#9aa0a6';x.fillText(r[2],M,y);y+=story?22:20;}
+  // rodapé
+  const fy=story?1560:1150,pf=perfil(),tel=pf.tel||'(75) 99100-1828';
+  x.fillStyle='rgba(216,174,94,.35)';x.fillRect(M,fy-24,W-2*M,2);
+  x.font='600 30px Inter, sans-serif';x.fillStyle='#f3f1ec';x.fillText(cta,M,fy+14);
+  x.font='700 34px "Space Grotesk", Inter, sans-serif';x.fillStyle='#d8ae5e';const tl=tel+(pf.insta?'  ·  '+pf.insta:'');x.fillText(tl,M,fy+60);
+  if(logo){const lh=84,lw=logo.width*lh/logo.height;x.drawImage(logo,W-M-lw,fy-10,lw,lh)}
+  // selo parceiros
+  const py=story?fy+96:fy+80,ph=44,iw=it?it.width*30/it.height:0,dw=di?di.width*30/di.height:0,pw=iw+dw+52;
+  x.fillStyle='#fff';x.beginPath();x.roundRect(M,py,pw,ph,10);x.fill();if(it)x.drawImage(it,M+16,py+7,iw,30);if(di)x.drawImage(di,M+36+iw,py+7,dw,30);
+  x.font='400 18px Inter, sans-serif';x.fillStyle='#7f858c';
+  const lg=`Lance médio das 3 últimas assembleias, base de ${data}. Contemplação por sorteio ou lance, sem data garantida. Valores aproximados, sujeitos a reajuste.`;
+  let ly=py+ph+(story?40:28);for(const l of wrap(x,lg,W-2*M).slice(0,2)){x.fillText(l,M,ly);ly+=24}
+}
+function sync(){for(const[id,k]of[['dCat','cat'],['dFmt','fmt']])for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===D[k]);
+  $('dCred').value=D.cred?(+D.cred/100).toLocaleString('pt-BR',{minimumFractionDigits:2}):'';$('dTit').value=D.tit;$('dSub').value=D.sub;$('dCta').value=D.cta;}
+for(const[id,k]of[['dCat','cat'],['dFmt','fmt']])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(k==='cat'&&D.cat!==b.dataset.v){D.tit=D.sub=''}D[k]=b.dataset.v;sync();save();draw()});
+$('dCred').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,12);D.cred=d;e.target.value=d?(+d/100).toLocaleString('pt-BR',{minimumFractionDigits:2}):'';save();draw()});
+for(const[id,k]of[['dTit','tit'],['dSub','sub'],['dCta','cta']])$(id).addEventListener('input',e=>{D[k]=e.target.value;save();draw()});
+$('dReset').addEventListener('click',()=>{D.tit=D.sub=D.cta='';sync();save();draw()});
+const flash=t=>{$('dOk').textContent=t;setTimeout(()=>$('dOk').textContent='',3000)};
+const nome=()=>`farol-${{A:'lance-baixo',B:'reta-final',C:'assembleia',D:'grupo-comecando'}[D.cat]}-${D.fmt}.png`;
+const baixar=b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome();document.body.appendChild(a);a.click();a.remove();flash('Imagem baixada.')};
+const blob=()=>new Promise(r=>$('dCv').toBlob(r,'image/png'));
+$('dCopy').addEventListener('click',()=>{const p=blob();try{navigator.clipboard.write([new ClipboardItem({'image/png':p})]).then(()=>flash('Imagem copiada.')).catch(()=>p.then(baixar).catch(()=>flash('Não foi possível gerar a imagem aqui.')))}catch(e){p.then(baixar)}});
+$('dDown').addEventListener('click',()=>blob().then(baixar).catch(()=>flash('Não foi possível gerar a imagem aqui.')));
+window.__farol.onBase=draw;
+addEventListener('hashchange',()=>{if(location.hash==='#divulgacao')draw()});
+sync();draw();
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,27 @@
+FAROL — CONSÓRCIO DE VEÍCULOS (Itadil · Disal)
+==============================================
+
+ARQUIVOS
+  index.html   -> a ferramenta (busca de grupo, card do cliente, calculadora, base de grupos)
+  grupos.json  -> base de grupos em andamento (lida automaticamente quando está no GitHub)
+  assets/      -> logos (Jairo Vieira, Itadil, Disal), foto e favicon
+
+PUBLICAR NO GITHUB PAGES
+  1. Crie um repositório novo chamado "farol" e envie TODOS os arquivos, mantendo a pasta assets/.
+  2. No repositório: Settings > Pages > Branch "main" / pasta "/ (root)" > Save.
+  3. Em 1 ou 2 minutos o endereço fica no ar: seuusuario.github.io/farol
+
+ATUALIZAR A BASE DE GRUPOS
+  - Aba "Base de grupos": escolha o plano, cole a tabela copiada do Click Venda, "Ler lista" e "Aplicar".
+    A atualização vale na hora neste navegador.
+  - Para valer em todos os aparelhos: "Copiar base (grupos.json)", abra o grupos.json no GitHub,
+    clique no lápis (Edit), apague tudo, cole e clique em "Commit changes".
+
+DIVULGAÇÃO
+  - Aba "Divulgação": escolha a categoria (Lance baixo, Reta final, Assembleia, Grupo começando) e o formato.
+    Os números vêm da base. Título, subtítulo e chamada podem ser editados. "Copiar imagem" ou "Baixar PNG".
+  - Fundos em assets/divulgacao_A.jpg a D.jpg (1080x1350). Para trocar, substitua o arquivo mantendo o nome.
+
+CARD DO CLIENTE
+  - "Copiar imagem (WhatsApp)" gera o PNG do card e copia; se o navegador não deixar copiar, baixa o arquivo.
+  - Nome, cargo, WhatsApp e Instagram podem ser editados nos campos ou direto no card. A foto fica salva no navegador.
